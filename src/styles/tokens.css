@@ -29,5 +29,8 @@
 
   /* proportional side padding, never tighter than a thumb */
   --pad-x: max(3.125vw, 1.15rem);
+  /* on wide screens the content stops growing and sits in the middle */
+  --content-max: 82.5rem;
+  --gutter: max(var(--pad-x), calc((100vw - var(--content-max)) / 2));
   --head-h: 72px;
 }

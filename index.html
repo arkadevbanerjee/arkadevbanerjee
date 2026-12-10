@@ -107,46 +107,25 @@
 
       <section class="projects section" id="projects">
         <h2 class="section-title">Things I built on my own</h2>
-        <p class="section-sub">Side projects and tools, made because I wanted them to exist.</p>
+        <p class="section-sub">Built in my own time, because I wanted them to exist.</p>
 
         <div class="project-grid">
-          <article class="project is-linked">
-            <h3><a href="https://github.com/arkadevbanerjee/submux" target="_blank" rel="noopener">submux</a></h3>
-            <p>A local relay that lets one Claude Code session run each subagent tier on a different subscription. It never swaps one model for another behind your back. Open source, with CI and security scanning.</p>
-            <p class="meta"><span>Go</span><span class="ext">On GitHub</span></p>
-          </article>
           <article class="project">
-            <h3>Kharcha</h3>
-            <p>An AI-first personal finance app for Android. It reads Indian bank and UPI text messages, pulls each transaction out with Gemini and sorts it into categories, on your own phone.</p>
-            <p class="meta"><span>Kotlin, Compose, Room, Firebase</span></p>
-          </article>
-          <article class="project">
-            <h3>A multi-agent dev setup</h3>
-            <p>Three AI coding agents working side by side on the same code. Around them I built a memory wiki that maintains itself, guardrails that stop irreversible actions, and Burn, a local dashboard of where the usage goes.</p>
+            <h3>An AI engineering setup</h3>
+            <p>Three AI coding agents work side by side on the same code. Around them I built what makes that safe: a memory wiki of over 2,500 pages that keeps itself current, guardrails that stop irreversible actions, and Burn, a local dashboard of where the usage goes.</p>
             <p class="meta"><span>TypeScript, Python, SQLite</span></p>
           </article>
-          <article class="project is-linked">
-            <h3><a href="https://github.com/arkadevbanerjee/grammar-fix-hotkey" target="_blank" rel="noopener">grammar-fix-hotkey</a></h3>
-            <p>A macOS hotkey that fixes the grammar of any selected text, in any app, in about a second. It also turns Hinglish into clean English.</p>
-            <p class="meta"><span>Lua, Hammerspoon</span><span class="ext">On GitHub</span></p>
+          <article class="project">
+            <h3>A benchmark for coding agents</h3>
+            <p>Public leaderboards test small, self-contained tasks. Mine has 33 tasks taken from real production incidents: find the root cause, list every file a change must touch, write the fix. Each task rewinds the code to just before the real fix, so the bug is really there.</p>
+            <p class="meta"><span>Python, git worktrees</span></p>
           </article>
           <article class="project">
-            <h3>Slack AI assistant</h3>
-            <p>A personal chief-of-staff that lived in Slack: it read my inbox, drafted replies and ran routine actions. Every action waited for my sign-off, and it cost nothing while idle.</p>
-            <p class="meta"><span>TypeScript, LLM agents</span></p>
-          </article>
-          <article class="project">
-            <h3>Taalash</h3>
-            <p>A blockchain-backed crime-registration system that protects police records from tampering and lets citizens file reports online. Top 20 in India at the Manthan 2021 grand finale.</p>
-            <p class="meta"><span>Node.js, Angular, blockchain</span></p>
+            <h3>Starling</h3>
+            <p>Control software for drone light shows, built for fleets of thousands. Every drone carries its whole flight path before takeoff, so a lost radio link does not stop the show. Nothing is uploaded until a simulator proves the drones keep their distance.</p>
+            <p class="meta"><span>Go, MAVLink</span></p>
           </article>
         </div>
-
-        <h3 class="sub-head">Also</h3>
-        <ul class="rows">
-          <li><span class="row-name">Starling</span><span>Control software for drone light shows, built for fleets of thousands. Simulator-first, so a whole show can be flown, aborted and broken without owning a drone.</span></li>
-          <li><span class="row-name">This website</span><span>Three.js and TypeScript. The source is <a class="inline-link" href="https://github.com/arkadevbanerjee/arkadevbanerjee" target="_blank" rel="noopener">on GitHub</a>.</span></li>
-        </ul>
       </section>
 
       <section class="experience section" id="experience">
@@ -230,11 +209,16 @@
       <section class="toolkit section" id="toolkit">
         <h2 class="section-title">Tools I work with</h2>
         <dl class="rows">
-          <div><dt class="row-name">Languages</dt><dd>Go, TypeScript and Node.js, Python, Kotlin, Java, Rust, C</dd></div>
-          <div><dt class="row-name">Datastores</dt><dd>PostgreSQL, Redis, MongoDB, DynamoDB</dd></div>
-          <div><dt class="row-name">Streams and infra</dt><dd>Kafka, gRPC, Kubernetes, Docker, AWS</dd></div>
-          <div><dt class="row-name">Practice</dt><dd>Distributed systems, caching, capacity planning, production debugging</dd></div>
-          <div><dt class="row-name">AI</dt><dd>LLM agents, AI-assisted engineering, human-in-the-loop tooling</dd></div>
+          <div><dt class="row-name">Languages</dt><dd>Go, TypeScript, JavaScript, Python, Kotlin, Java, SQL, Lua, Bash, Groovy, Rust, C</dd></div>
+          <div><dt class="row-name">Backend</dt><dd>Node.js, Express, Fastify, Gin, Fiber, FastAPI, gRPC, Protocol Buffers, REST, WebSockets, Razorpay</dd></div>
+          <div><dt class="row-name">Datastores</dt><dd>PostgreSQL, Redis, MongoDB, DynamoDB, ClickHouse, Elasticsearch, SQLite</dd></div>
+          <div><dt class="row-name">Streams and data</dt><dd>Kafka, Airflow, Athena, pandas, HNSW vector search</dd></div>
+          <div><dt class="row-name">Cloud and delivery</dt><dd>AWS, S3, RDS, CloudWatch, Kubernetes, Docker, Jenkins, GitHub Actions</dd></div>
+          <div><dt class="row-name">Observability</dt><dd>Prometheus, Grafana, Loki, Sentry</dd></div>
+          <div><dt class="row-name">Mobile and web</dt><dd>Android, Jetpack Compose, Room, React Native, React, Next.js, Vue, Vite, Tailwind CSS, Three.js, GSAP, Firebase</dd></div>
+          <div><dt class="row-name">Testing</dt><dd>Go test, Jest, Vitest, Maestro, Puppeteer</dd></div>
+          <div><dt class="row-name">AI</dt><dd>Claude, Gemini and OpenAI APIs, Claude Code, Codex, MCP, LLM agents, agent evals, human-in-the-loop design</dd></div>
+          <div><dt class="row-name">Practice</dt><dd>Distributed systems, caching, capacity planning, production debugging, incident root-cause work</dd></div>
         </dl>
       </section>
     </div>

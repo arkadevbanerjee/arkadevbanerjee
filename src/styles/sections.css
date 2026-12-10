@@ -4,10 +4,10 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: calc(var(--head-h) + 2rem) var(--pad-x) 5rem;
+  padding: calc(var(--head-h) + 2rem) var(--gutter) 5rem;
 }
 .hero-title {
-  font-size: clamp(2.7rem, 6.6vw, 6.6rem);
+  font-size: clamp(2.7rem, 6.6vw, 5.8rem);
   line-height: 0.98;
   letter-spacing: -0.02em;
   max-width: 12ch;
@@ -28,7 +28,7 @@
 }
 
 /* ============ SECTIONS (shared) ============ */
-.section { padding: clamp(4.5rem, 11vh, 8rem) var(--pad-x); padding-top: calc(var(--head-h) + clamp(2rem, 6vh, 4rem)); }
+.section { padding: clamp(4.5rem, 11vh, 8rem) var(--gutter); padding-top: calc(var(--head-h) + clamp(2rem, 6vh, 4rem)); }
 .section-title { font-size: clamp(2rem, 4.4vw, 3.8rem); max-width: 18ch; }
 .section-sub { margin-top: 1rem; max-width: 76ch; }
 .section-title + :not(.section-sub), .section-sub + * { margin-top: clamp(2rem, 5vh, 3.5rem); }
@@ -68,16 +68,10 @@
   gap: 0.8rem;
   padding: 1.5rem;
   border: 1px solid var(--paper-hairline);
-  transition: background 0.25s, border-color 0.25s;
 }
 .project h3 { font-size: 1.4rem; }
 .project p { font-size: 0.98rem; }
 .project .meta { display: flex; justify-content: space-between; gap: 1rem; margin-top: auto; padding-top: 0.6rem; font-size: 0.8rem; }
-.project .ext { color: var(--ember); }
-/* a linked card is one big link */
-.project.is-linked h3 a::after { content: ''; position: absolute; inset: 0; }
-.project.is-linked:hover { background: rgba(230, 80, 10, 0.06); border-color: var(--ember); }
-.project.is-linked:hover h3 { color: var(--ember); }
 
 /* ---- label and text rows: earlier projects, experience, tools ---- */
 .rows { border-top: 1px solid var(--paper-hairline); }
@@ -120,7 +114,7 @@
 }
 .quotes figcaption { margin-top: 0.9rem; padding-left: calc(1.2rem + 3px); }
 .words-src { margin-top: 2rem; }
-.words-src a, .inline-link { color: var(--ember); border-bottom: 1px solid currentColor; }
+.words-src a { color: var(--ember); border-bottom: 1px solid currentColor; }
 @media (max-width: 768px) {
   .quotes { grid-template-columns: minmax(0, 1fr); }
 }

@@ -104,7 +104,7 @@ main { position: relative; z-index: 1; }
   display: flex;
   align-items: center;
   gap: 2rem;
-  padding: 0 var(--pad-x);
+  padding: 0 var(--gutter);
   background: rgba(13, 8, 6, 0.9);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
@@ -211,7 +211,7 @@ main { position: relative; z-index: 1; }
     flex-direction: column;
     gap: 0;
     margin-left: 0;
-    padding: 0 var(--pad-x) 0.6rem;
+    padding: 0 var(--gutter) 0.6rem;
     background: rgb(13, 8, 6);
     border-bottom: 1px solid var(--hairline);
   }
