@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Arkadev Banerjee · Backend engineer</title>
   <meta name="description" content="Arkadev Banerjee is a backend engineer who builds reliable software, side projects and human-guided AI tools." />
-  <meta name="theme-color" content="#0d0806" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
   <meta property="og:title" content="Arkadev Banerjee · Backend engineer" />
   <meta property="og:description" content="I build software that has to work. Side projects, experience and how to reach me." />
   <meta property="og:type" content="website" />
@@ -15,231 +17,215 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
-  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,300;0,7..72,400;1,7..72,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <noscript>
-    <style>
-      #scene { display: none; }
-      @media (max-width: 768px) {
-        .menu-toggle { display: none !important; }
-        .site-nav { display: flex !important; position: static !important; }
-      }
-    </style>
-  </noscript>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Geist:wght@100..900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/site.css" />
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip" href="#main">Skip to content</a>
 
-  <!-- 3D backdrop: shows only behind the first and last screen -->
-  <canvas id="scene" aria-hidden="true"></canvas>
-  <!-- CSS-only backdrop for phones, weak GPUs and reduced motion -->
-  <div class="bg-fallback" aria-hidden="true"></div>
-  <div class="vignette" aria-hidden="true"></div>
-  <div class="grain" aria-hidden="true"></div>
-
-  <header class="site-head">
-    <a class="brand" href="#top">Arkadev Banerjee</a>
-    <nav class="site-nav" id="site-nav" aria-label="Primary">
-      <a href="#about">About</a>
-      <a href="#projects">Projects</a>
-      <a href="#experience">Experience</a>
-      <a href="#contact">Contact</a>
-      <a class="nav-resume" href="Profile.pdf" target="_blank" rel="noopener">Résumé</a>
-    </nav>
-    <button class="btn btn-ghost menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open site navigation">
-      <span>Menu</span>
-      <span class="menu-toggle-icon" aria-hidden="true"><i></i><i></i></span>
-    </button>
-    <a class="btn btn-ghost head-resume" href="Profile.pdf" target="_blank" rel="noopener">Résumé</a>
-    <div class="scroll-progress" aria-hidden="true"><span></span></div>
+  <header class="head">
+    <div class="wrap head-in">
+      <a class="brand" href="#top">Arkadev Banerjee</a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#about">About</a>
+        <a href="#projects">Projects</a>
+        <a href="#experience">Work</a>
+        <a href="#toolkit">Tools</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
   </header>
 
-  <main id="main">
+  <main id="main" class="wrap">
     <section class="hero" id="top">
-      <div class="hero-copy">
-        <h1 class="hero-title">I build software that has to work.</h1>
-        <p class="hero-thesis">
-          Backend engineer. I like systems where a mistake costs something
-          real: a lost sale, a wrong payment, a truck that leaves late.
-        </p>
-        <div class="hero-actions">
-          <a class="btn btn-solid" href="#about">About me</a>
-          <a class="btn btn-ghost" href="#projects">Things I built</a>
-        </div>
+      <h1>I build software that has to work.</h1>
+      <p class="lead">
+        Backend engineer. I like systems where a mistake costs something
+        real: a lost sale, a wrong payment, a truck that leaves late.
+      </p>
+      <div class="actions">
+        <a class="btn solid" href="mailto:arkadev220701@gmail.com">Email me</a>
+        <a class="btn" href="Profile.pdf" target="_blank" rel="noopener">Résumé</a>
       </div>
     </section>
 
-    <div class="paper-zone">
-      <section class="about section" id="about">
-        <h2 class="section-title">About me</h2>
-        <div class="about-grid">
-          <div class="about-text">
-            <p>
-              I'm a backend engineer who likes systems with consequences:
-              orders, money, trucks, time. Five teams at CityMall, from market data and
-              catalogues to order flows and warehouse operations, left me convinced that
-              <b>reliability is a feature users feel</b>.
-            </p>
-            <p>
-              I started early. In my third year of college I was writing programming
-              projects for JetBrains Academy and building the backend of a teleneurology
-              platform as an intern. That December I took a full-time job, and I finished
-              the degree alongside it.
-            </p>
-            <p>
-              These days I spend as much time on AI tooling. I run several AI coding agents
-              side by side on the same code, and I build the plumbing around them: routing,
-              memory and guardrails, so the work stays under human approval.
-            </p>
-          </div>
-          <dl class="facts">
-            <div><dt>Now</dt><dd>SDE-II at CityMall, there since 2021</dd></div>
-            <div><dt>Studied</dt><dd>B.Tech in Computer Science, Bengal Institute of Technology, 2019 to 2023. CGPA 9.4.</dd></div>
-            <div><dt>Cares about</dt><dd>Distributed systems, reliability, human-guided AI</dd></div>
-          </dl>
-        </div>
-      </section>
+    <section class="sec" id="about">
+      <div class="sec-head">
+        <h2>About me</h2>
+        <dl class="facts">
+          <div><dt class="label">Now</dt><dd>SDE-II at CityMall, there since 2021</dd></div>
+          <div><dt class="label">Studied</dt><dd>B.Tech in Computer Science, Bengal Institute of Technology, 2019 to 2023. CGPA 9.4.</dd></div>
+          <div><dt class="label">Cares about</dt><dd>Distributed systems, reliability, human-guided AI</dd></div>
+        </dl>
+      </div>
+      <div class="prose">
+        <p>
+          I'm a backend engineer who likes systems with consequences:
+          orders, money, trucks, time. Five teams at CityMall, from market data and
+          catalogues to order flows and warehouse operations, left me convinced that
+          reliability is a feature users feel.
+        </p>
+        <p>
+          I started early. In my third year of college I was writing programming
+          projects for JetBrains Academy and building the backend of a teleneurology
+          platform as an intern. That December I took a full-time job, and I finished
+          the degree alongside it.
+        </p>
+        <p>
+          These days I spend as much time on AI tooling. I run several AI coding agents
+          side by side on the same code, and I build the plumbing around them: routing,
+          memory and guardrails, so the work stays under human approval.
+        </p>
+      </div>
+    </section>
 
-      <section class="projects section" id="projects">
-        <h2 class="section-title">Things I built on my own</h2>
-        <p class="section-sub">Built in my own time, because I wanted them to exist.</p>
-
-        <div class="project-grid">
-          <article class="project">
+    <section class="sec" id="projects">
+      <div class="sec-head">
+        <h2>Things I built on my own</h2>
+        <p class="label">Built in my own time, because I wanted them to exist.</p>
+      </div>
+      <div>
+        <ul class="rows">
+          <li>
             <h3>An AI engineering setup</h3>
             <p>Three AI coding agents work side by side on the same code. Around them I built what makes that safe: a memory wiki of over 2,500 pages that keeps itself current, guardrails that stop irreversible actions, and Burn, a local dashboard of where the usage goes.</p>
-            <p class="meta"><span>TypeScript, Python, SQLite</span></p>
-          </article>
-          <article class="project">
+            <p class="label">TypeScript, Python, SQLite</p>
+          </li>
+          <li>
             <h3>A benchmark for coding agents</h3>
             <p>Public leaderboards test small, self-contained tasks. Mine has 33 tasks taken from real production incidents: find the root cause, list every file a change must touch, write the fix. Each task rewinds the code to just before the real fix, so the bug is really there.</p>
-            <p class="meta"><span>Python, git worktrees</span></p>
-          </article>
-          <article class="project">
+            <p class="label">Python, git worktrees</p>
+          </li>
+          <li>
             <h3>Starling</h3>
             <p>Control software for drone light shows, built for fleets of thousands. Every drone carries its whole flight path before takeoff, so a lost radio link does not stop the show. Nothing is uploaded until a simulator proves the drones keep their distance.</p>
-            <p class="meta"><span>Go, MAVLink</span></p>
-          </article>
-        </div>
-      </section>
+            <p class="label">Go, MAVLink</p>
+          </li>
+        </ul>
+      </div>
+    </section>
 
-      <section class="experience section" id="experience">
-        <h2 class="section-title">Where I have worked</h2>
-        <p class="section-sub">CityMall, December 2021 to now. SDE-II since October 2023. Biggest work first.</p>
-
-        <ol class="rows timeline">
+    <section class="sec" id="experience">
+      <div class="sec-head">
+        <h2>Where I have worked</h2>
+        <p class="label">CityMall, December 2021 to now. SDE-II since October 2023. Biggest work first.</p>
+      </div>
+      <div>
+        <ol class="rows">
           <li>
-            <span class="row-name">Orders</span>
-            <div>
-              <h3>The order service</h3>
-              <p>I led the ground-up rewrite of the service that carries hundreds of thousands of orders a day, and shipped it live as a drop-in replacement. I am still its main author.</p>
-            </div>
+            <div class="row-head"><h3>The order service</h3><span class="label">Orders</span></div>
+            <p>I led the ground-up rewrite of the service that carries hundreds of thousands of orders a day, and shipped it live as a drop-in replacement. I am still its main author.</p>
           </li>
           <li>
-            <span class="row-name">Payments</span>
-            <div>
-              <h3>Paying online at checkout</h3>
-              <p>I built the payment flow (cards, UPI, net banking, EMI) across backend, Android and iOS, and closed the races where money was taken but no order was made.</p>
-            </div>
+            <div class="row-head"><h3>Paying online at checkout</h3><span class="label">Payments</span></div>
+            <p>I built the payment flow (cards, UPI, net banking, EMI) across backend, Android and iOS, and closed the races where money was taken but no order was made.</p>
           </li>
           <li>
-            <span class="row-name">Delivery</span>
-            <div>
-              <h3>Delivery promise and capacity</h3>
-              <p>The systems that decide what date the warehouse and delivery network can promise each order, and that stop taking orders a route cannot carry.</p>
-            </div>
+            <div class="row-head"><h3>Delivery promise and capacity</h3><span class="label">Delivery</span></div>
+            <p>The systems that decide what date the warehouse and delivery network can promise each order, and that stop taking orders a route cannot carry.</p>
           </li>
           <li>
-            <span class="row-name">Pricing</span>
-            <div>
-              <h3>Fees and promotions</h3>
-              <p>I moved delivery, next-day and high-demand fees onto one config-driven engine the business tunes without a deploy. Promotion caps are atomic, in Redis and Lua.</p>
-            </div>
+            <div class="row-head"><h3>Fees and promotions</h3><span class="label">Pricing</span></div>
+            <p>I moved delivery, next-day and high-demand fees onto one config-driven engine the business tunes without a deploy. Promotion caps are atomic, in Redis and Lua.</p>
           </li>
           <li>
-            <span class="row-name">Catalogue</span>
-            <div>
-              <h3>The live catalogue and recommendations</h3>
-              <p>I am a main author of the catalogue behind search and discovery, millions of products changing all day, and I worked on ranking what each customer sees.</p>
-            </div>
+            <div class="row-head"><h3>The live catalogue and recommendations</h3><span class="label">Catalogue</span></div>
+            <p>I am a main author of the catalogue behind search and discovery, millions of products changing all day, and I worked on ranking what each customer sees.</p>
           </li>
           <li>
-            <span class="row-name">Reliability</span>
-            <div>
-              <h3>Keeping it running</h3>
-              <p>I wrote the gRPC library our services use to find each other on Kubernetes, built our database health checks, and lead root-cause work on incidents.</p>
-            </div>
+            <div class="row-head"><h3>Keeping it running</h3><span class="label">Reliability</span></div>
+            <p>I wrote the gRPC library our services use to find each other on Kubernetes, built our database health checks, and lead root-cause work on incidents.</p>
           </li>
           <li>
-            <span class="row-name">AI</span>
-            <div>
-              <h3>AI for the engineering team</h3>
-              <p>An AI reviewer for pull requests that raises findings and follows up on the author's replies, and an LLM pipeline that turns cloud invoices into cost data.</p>
-            </div>
+            <div class="row-head"><h3>AI for the engineering team</h3><span class="label">AI</span></div>
+            <p>An AI reviewer for pull requests that raises findings and follows up on the author's replies, and an LLM pipeline that turns cloud invoices into cost data.</p>
           </li>
         </ol>
-
-        <h3 class="sub-head">Before that</h3>
-        <ul class="rows">
-          <li><span class="row-name">JetBrains Academy<small>2021, project author</small></span><span>Two teaching projects for learners worldwide: the idea, the staged curriculum and the tests that grade each solution.</span></li>
-          <li><span class="row-name">Manastik<small>2021, intern</small></span><span>Backend for a teleneurology platform: APIs, WebSocket servers, video streaming and a neurorehabilitation ML service.</span></li>
+        <h3 class="minor">Before that</h3>
+        <ul class="rows early">
+          <li><div><b>JetBrains Academy</b><span class="label">2021, project author</span></div><p>Two teaching projects for learners worldwide: the idea, the staged curriculum and the tests that grade each solution.</p></li>
+          <li><div><b>Manastik</b><span class="label">2021, intern</span></div><p>Backend for a teleneurology platform: APIs, WebSocket servers, video streaming and a neurorehabilitation ML service.</p></li>
         </ul>
-      </section>
-
-      <section class="words section" id="words">
-        <h2 class="section-title">What colleagues say</h2>
-        <div class="quotes">
-          <figure>
-            <blockquote>His technical skills and problem-solving abilities significantly enhanced our startup's operations and fostered a culture of innovation.</blockquote>
-            <figcaption class="meta">Nirbhay Luthra, former colleague</figcaption>
-          </figure>
-          <figure>
-            <blockquote>The way he quickly picked up pace after joining was a positive surprise to everyone.</blockquote>
-            <figcaption class="meta">Soubhik Das, mentor in 2021</figcaption>
-          </figure>
-        </div>
-        <p class="meta words-src">From recommendations on <a href="https://linkedin.com/in/arkadevbanerjee" target="_blank" rel="noopener">LinkedIn</a>.</p>
-      </section>
-
-      <section class="toolkit section" id="toolkit">
-        <h2 class="section-title">Tools I work with</h2>
-        <dl class="rows">
-          <div><dt class="row-name">Languages</dt><dd>Go, TypeScript, JavaScript, Python, Kotlin, Java, SQL, Lua, Bash, Groovy, Rust, C</dd></div>
-          <div><dt class="row-name">Backend</dt><dd>Node.js, Express, Fastify, Gin, Fiber, FastAPI, gRPC, Protocol Buffers, REST, WebSockets, Razorpay</dd></div>
-          <div><dt class="row-name">Datastores</dt><dd>PostgreSQL, Redis, MongoDB, DynamoDB, ClickHouse, Elasticsearch, SQLite</dd></div>
-          <div><dt class="row-name">Streams and data</dt><dd>Kafka, Airflow, Athena, pandas, HNSW vector search</dd></div>
-          <div><dt class="row-name">Cloud and delivery</dt><dd>AWS, S3, RDS, CloudWatch, Kubernetes, Docker, Jenkins, GitHub Actions</dd></div>
-          <div><dt class="row-name">Observability</dt><dd>Prometheus, Grafana, Loki, Sentry</dd></div>
-          <div><dt class="row-name">Mobile and web</dt><dd>Android, Jetpack Compose, Room, React Native, React, Next.js, Vue, Vite, Tailwind CSS, Three.js, GSAP, Firebase</dd></div>
-          <div><dt class="row-name">Testing</dt><dd>Go test, Jest, Vitest, Maestro, Puppeteer</dd></div>
-          <div><dt class="row-name">AI</dt><dd>Claude, Gemini and OpenAI APIs, Claude Code, Codex, MCP, LLM agents, agent evals, human-in-the-loop design</dd></div>
-          <div><dt class="row-name">Practice</dt><dd>Distributed systems, caching, capacity planning, production debugging, incident root-cause work</dd></div>
-        </dl>
-      </section>
-    </div>
-
-    <section class="contact section" id="contact">
-      <div class="contact-copy">
-        <h2 class="contact-title">Let's talk.</h2>
-        <p class="contact-sub">I enjoy talking about reliable systems, thoughtful AI, and the small details that make software useful.</p>
-        <div class="contact-actions">
-          <a class="btn btn-solid" href="mailto:arkadev220701@gmail.com">Email me</a>
-          <a class="btn btn-ghost" href="https://github.com/arkadevbanerjee" target="_blank" rel="noopener">GitHub</a>
-          <a class="btn btn-ghost" href="https://linkedin.com/in/arkadevbanerjee" target="_blank" rel="noopener">LinkedIn</a>
-          <a class="btn btn-ghost" href="https://x.com/arkadevbanerji" target="_blank" rel="noopener">X</a>
-          <a class="btn btn-ghost" href="Profile.pdf" target="_blank" rel="noopener">Résumé</a>
-        </div>
       </div>
-      <footer class="site-foot meta">
-        <span>© 2026 Arkadev Banerjee</span>
-      </footer>
+    </section>
+
+    <section class="sec" id="toolkit">
+      <div class="sec-head">
+        <h2>Tools I work with</h2>
+        <p class="label">A dark outline marks what I use most.</p>
+      </div>
+      <div class="tool-grid">
+          <div class="tool-group">
+            <h3 class="label">Languages</h3>
+            <ul class="chips"><li class="on">Go<span class="sr-only"> (used most)</span></li><li class="on">TypeScript<span class="sr-only"> (used most)</span></li><li class="on">Python<span class="sr-only"> (used most)</span></li><li class="on">SQL<span class="sr-only"> (used most)</span></li><li>JavaScript</li><li>Kotlin</li><li>Java</li><li>Lua</li><li>Bash</li><li>Groovy</li><li>Rust</li><li>C</li></ul>
+          </div>
+          <div class="tool-group">
+            <h3 class="label">Backend</h3>
+            <ul class="chips"><li class="on">Node.js<span class="sr-only"> (used most)</span></li><li class="on">gRPC<span class="sr-only"> (used most)</span></li><li class="on">Gin<span class="sr-only"> (used most)</span></li><li class="on">Express<span class="sr-only"> (used most)</span></li><li>Fiber</li><li>Fastify</li><li>FastAPI</li><li>Protocol Buffers</li><li>REST</li><li>WebSockets</li><li>Razorpay</li></ul>
+          </div>
+          <div class="tool-group">
+            <h3 class="label">Datastores</h3>
+            <ul class="chips"><li class="on">PostgreSQL<span class="sr-only"> (used most)</span></li><li class="on">Redis<span class="sr-only"> (used most)</span></li><li>MongoDB</li><li>DynamoDB</li><li>ClickHouse</li><li>Elasticsearch</li><li>SQLite</li></ul>
+          </div>
+          <div class="tool-group">
+            <h3 class="label">Streams and data</h3>
+            <ul class="chips"><li class="on">Kafka<span class="sr-only"> (used most)</span></li><li class="on">Airflow<span class="sr-only"> (used most)</span></li><li>Athena</li><li>pandas</li><li>HNSW vector search</li></ul>
+          </div>
+          <div class="tool-group">
+            <h3 class="label">Cloud and operations</h3>
+            <ul class="chips"><li class="on">AWS<span class="sr-only"> (used most)</span></li><li class="on">Kubernetes<span class="sr-only"> (used most)</span></li><li class="on">Docker<span class="sr-only"> (used most)</span></li><li class="on">Jenkins<span class="sr-only"> (used most)</span></li><li>GitHub Actions</li><li>S3</li><li>RDS</li><li>CloudWatch</li><li>Prometheus</li><li>Grafana</li><li>Loki</li><li>Sentry</li></ul>
+          </div>
+          <div class="tool-group">
+            <h3 class="label">Mobile and web</h3>
+            <ul class="chips"><li>Android</li><li>Jetpack Compose</li><li>Room</li><li>React Native</li><li>React</li><li>Next.js</li><li>Vue</li><li>Vite</li><li>Tailwind CSS</li><li>Three.js</li><li>GSAP</li><li>Firebase</li></ul>
+          </div>
+          <div class="tool-group">
+            <h3 class="label">Testing</h3>
+            <ul class="chips"><li class="on">Go test<span class="sr-only"> (used most)</span></li><li class="on">Jest<span class="sr-only"> (used most)</span></li><li>Vitest</li><li>Maestro</li><li>Puppeteer</li></ul>
+          </div>
+          <div class="tool-group">
+            <h3 class="label">AI</h3>
+            <ul class="chips"><li class="on">Claude Code<span class="sr-only"> (used most)</span></li><li class="on">LLM agents<span class="sr-only"> (used most)</span></li><li>Codex</li><li>MCP</li><li>Claude API</li><li>Gemini API</li><li>OpenAI API</li><li>Agent evals</li><li>Human-in-the-loop design</li></ul>
+          </div>
+          <div class="tool-group">
+            <h3 class="label">Practice</h3>
+            <ul class="chips"><li>Distributed systems</li><li>Caching</li><li>Capacity planning</li><li>Production debugging</li><li>Incident root-cause work</li></ul>
+          </div>
+      </div>
+    </section>
+
+    <section class="sec" id="words">
+      <div class="sec-head">
+        <h2>What colleagues say</h2>
+        <p class="label">From recommendations on <a href="https://linkedin.com/in/arkadevbanerjee" target="_blank" rel="noopener">LinkedIn</a>.</p>
+      </div>
+      <div class="quotes">
+        <figure>
+          <blockquote>His technical skills and problem-solving abilities significantly enhanced our startup's operations and fostered a culture of innovation.</blockquote>
+          <figcaption class="label">Nirbhay Luthra, former colleague</figcaption>
+        </figure>
+        <figure>
+          <blockquote>The way he quickly picked up pace after joining was a positive surprise to everyone.</blockquote>
+          <figcaption class="label">Soubhik Das, mentor in 2021</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="contact" id="contact">
+      <h2>Let's talk.</h2>
+      <p class="lead">I enjoy talking about reliable systems, thoughtful AI, and the small details that make software useful.</p>
+      <div class="actions">
+        <a class="btn solid" href="mailto:arkadev220701@gmail.com">Email me</a>
+        <a class="btn" href="https://github.com/arkadevbanerjee" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn" href="https://linkedin.com/in/arkadevbanerjee" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="btn" href="https://x.com/arkadevbanerji" target="_blank" rel="noopener">X</a>
+        <a class="btn" href="Profile.pdf" target="_blank" rel="noopener">Résumé</a>
+      </div>
     </section>
   </main>
 
-  <script type="module" src="/src/main.ts"></script>
+  <footer class="wrap foot label">© 2026 Arkadev Banerjee</footer>
 </body>
 </html>
