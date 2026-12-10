@@ -63,21 +63,29 @@ export function initJourney() {
 
   // the film (and its dark vignette) fades to paper for the manifest,
   // then resumes for the finale
-  gsap.to('#scene, .vignette', {
-    opacity: 0,
-    ease: 'none',
-    scrollTrigger: { trigger: '.paper-zone', start: 'top 80%', end: 'top 20%', scrub: true },
-  })
-  gsap.fromTo(
-    '#scene, .vignette',
-    { opacity: 0 },
-    {
-      opacity: 1,
-      ease: 'none',
-      immediateRender: false,
-      scrollTrigger: { trigger: '#contact', start: 'top 95%', end: 'top 35%', scrub: true },
+  // One fade value from both triggers: two tweens on the same opacity left the
+  // scene hidden after a jump from the finale back up (menu link, Home key).
+  let paperOut = 0
+  let finaleIn = 0
+  const applyFade = () => gsap.set('#scene, .vignette', { opacity: Math.max(1 - paperOut, finaleIn) })
+  ScrollTrigger.create({
+    trigger: '.paper-zone',
+    start: 'top 80%',
+    end: 'top 20%',
+    onUpdate(self) {
+      paperOut = self.progress
+      applyFade()
     },
-  )
+  })
+  ScrollTrigger.create({
+    trigger: '#contact',
+    start: 'top 95%',
+    end: 'top 35%',
+    onUpdate(self) {
+      finaleIn = self.progress
+      applyFade()
+    },
+  })
 
   // waybill rail flips to paper styling over the interlude
   const rail = document.getElementById('order-rail')
