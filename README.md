@@ -1,6 +1,6 @@
 # Hi, I'm Arkadev Banerjee 👋
 
-**Distributed-systems engineer · SDE-II @ CityMall · Kolkata, India**
+**Distributed-systems engineer · SDE-II @ CityMall**
 
 I build the invisible systems that move commerce — orders, catalogues, capacity,
 caches — and the AI agents that run on top of them.
