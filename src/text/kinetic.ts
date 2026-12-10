@@ -14,7 +14,11 @@ export function initKinetic() {
     duration: 1.2,
     ease: 'expo.out',
     delay: 0.2,
-    onComplete: () => heroSplit.revert(),
+    onComplete: () => {
+      heroSplit.revert()
+      // the mask is only for the rise; left on, it clips the glow into a hard box
+      gsap.set('.hero-wordmark', { clearProps: 'overflow' })
+    },
   })
   // NOTE: .order-rail / .scroll-cue are fixed chrome with their own CSS
   // entrance — animating them here collides with their CSS opacity transition
