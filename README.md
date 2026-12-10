@@ -7,9 +7,8 @@ caches — and the AI agents that run on top of them.
 
 ### 🌐 Portfolio
 
-**[arkadevbanerjee.github.io/arkadevbanerjee](https://arkadevbanerjee.github.io/arkadevbanerjee)** —
-an interactive 3D "living distributed system": a WebGPU/WebGL constellation of
-microservices with packets of light flowing between them, flown through as you scroll.
+**[arkadevbanerjee.is-a.dev](https://arkadevbanerjee.is-a.dev)**: who I am, the things
+I built on my own, and where I have worked.
 
 ## 🚀 Projects
 

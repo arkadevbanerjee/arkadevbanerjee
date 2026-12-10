@@ -38,29 +38,7 @@ html.no-3d .bg-fallback::after {
   opacity: 0.6;
 }
 
-/* when motion is reduced, the film becomes a plain stacked read */
-html.static-journey .film-track { height: auto; }
-html.static-journey .film-stage {
-  position: static;
-  height: auto;
-  overflow: visible;
-  display: block;
-  padding: clamp(4rem, 10vh, 7rem) var(--pad-x);
-}
-html.static-journey .stage-head { position: static; margin-bottom: 3rem; }
-html.static-journey .stage-counter { display: none; }
-html.static-journey .chapter {
-  opacity: 1 !important;
-  visibility: visible !important;
-  transform: none !important;
-  margin: 0 0 4.5rem;
-  max-width: 620px;
-}
-html.static-journey .scroll-cue { display: none; }
-
 @media (prefers-reduced-motion: reduce) {
-  .brand-dot, .rail-dot, .cue-ring, .cue-ring span, .grain,
-  .order-rail, .scroll-cue { animation: none; }
-  .btn:hover { transform: none; }
+  .grain { animation: none; }
   html { scroll-behavior: auto; }
 }

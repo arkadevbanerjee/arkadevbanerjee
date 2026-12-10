@@ -20,14 +20,14 @@
   /* text on paper */
   --paper-ink: #1a120a;
   --paper-body: #4a3a2a;
-  --paper-dim-ink: #8a7455;
+  --paper-dim-ink: #6b5840;
   --paper-hairline: rgba(26, 18, 10, 0.22);
 
   --font-display: 'Clash Display', 'Avenir Next Condensed', sans-serif;
   --font-serif: 'Literata', Georgia, serif;
   --font-mono: 'DM Mono', 'SF Mono', monospace;
 
-  /* proportional site grid, oryzo-style */
-  --pad-x: 3.125vw;
+  /* proportional side padding, never tighter than a thumb */
+  --pad-x: max(3.125vw, 1.15rem);
   --head-h: 72px;
 }

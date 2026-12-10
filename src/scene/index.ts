@@ -17,7 +17,6 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import { gsap } from 'gsap'
 import { buildWorld } from './world'
 import { buildPacket } from './packet'
-import { buildWords } from './words'
 import { createRig } from './camera-path'
 import { scrollState } from '../scroll/state'
 
@@ -38,6 +37,10 @@ export async function initScene(canvas: HTMLCanvasElement) {
   scene.fog = new Fog(INK, 16, 78)
 
   const camera = new PerspectiveCamera(small ? 60 : 52, innerWidth / innerHeight, 0.1, 260)
+  // the page copy sits on the left, so the scene's centre is pushed to the right
+  const offsetView = () =>
+    camera.setViewOffset(innerWidth, innerHeight, -innerWidth * 0.2, 0, innerWidth, innerHeight)
+  offsetView()
 
   // warm key + faint ember rim — the packet's point light does the rest
   scene.add(new HemisphereLight(0x4a3018, 0x0d0806, 0.85))
@@ -53,11 +56,6 @@ export async function initScene(canvas: HTMLCanvasElement) {
 
   const packet = buildPacket()
   scene.add(packet.group, packet.trail)
-
-  const words = buildWords()
-  scene.add(words.group)
-  const wordScale = () => Math.min(1, innerWidth / innerHeight / 0.9)
-  words.setScale(wordScale())
 
   const rig = createRig()
 
@@ -83,8 +81,24 @@ export async function initScene(canvas: HTMLCanvasElement) {
 
   let film = 0
   let finale = 0
+  let paused = false
   const clock = new Clock()
   renderer.setAnimationLoop(() => {
+    // covered by the cream sections: draw nothing
+    if (!scrollState.visible) {
+      if (!paused) {
+        paused = true
+        canvas.dataset.paused = '1'
+      }
+      return
+    }
+    if (paused) {
+      paused = false
+      canvas.dataset.paused = ''
+      // pick up where the page is now, with no fly-through
+      film = scrollState.film
+      finale = scrollState.finale
+    }
     const t = clock.getElapsedTime()
     film += (scrollState.film - film) * 0.075
     finale += (scrollState.finale - finale) * 0.075
@@ -94,16 +108,14 @@ export async function initScene(canvas: HTMLCanvasElement) {
     rig.update(camera, film, finale, t, parallax)
     world.update(t)
     packet.update(film, finale, t)
-    words.update(film)
     composer.render()
   })
 
   window.addEventListener('resize', () => {
     camera.aspect = innerWidth / innerHeight
-    camera.updateProjectionMatrix()
+    offsetView()
     renderer.setSize(innerWidth, innerHeight)
     composer.setSize(innerWidth, innerHeight)
-    words.setScale(wordScale())
   })
 
   gsap.to(canvas, { opacity: 1, duration: 1.8, ease: 'power2.out', delay: 0.2 })

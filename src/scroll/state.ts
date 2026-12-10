@@ -1,8 +1,10 @@
 // Shared scroll state: written by scroll/journey.ts, read by the 3D scene
 // each frame. Keeps the scene chunk fully decoupled from GSAP wiring.
 export const scrollState = {
-  /** film progress: 0 = hero conveyor → 1 = ops overview (end of pinned hops) */
+  /** 0 at the top of the page; rises a little as the first screen scrolls away */
   film: 0,
-  /** finale progress: 0 → 1 across the delivered section (city descent) */
+  /** 0 to 1 across the contact section (descent over the night city) */
   finale: 0,
+  /** false while the cream sections cover the scene: the scene stops drawing */
+  visible: true,
 }

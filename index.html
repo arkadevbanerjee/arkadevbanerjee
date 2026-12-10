@@ -3,13 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Arkadev Banerjee — Distributed Systems Engineer</title>
-  <meta name="description" content="Arkadev Banerjee — distributed-systems engineer at CityMall. Follow one order through the invisible machinery of Indian e-commerce. Kolkata, India." />
+  <title>Arkadev Banerjee · Backend engineer in Kolkata</title>
+  <meta name="description" content="Arkadev Banerjee is a backend engineer in Kolkata who builds reliable software, side projects and human-guided AI tools." />
   <meta name="theme-color" content="#0d0806" />
-  <meta property="og:title" content="Arkadev Banerjee — Distributed Systems Engineer" />
-  <meta property="og:description" content="I build the invisible systems that move commerce. SDE-II @ CityMall · Kolkata, India." />
+  <meta property="og:title" content="Arkadev Banerjee · Backend engineer in Kolkata" />
+  <meta property="og:description" content="I build software that has to work. Side projects, experience and how to reach me." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://arkadevbanerjee.is-a.dev/" />
+  <meta property="og:image" content="https://arkadevbanerjee.is-a.dev/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
   <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
@@ -19,268 +23,238 @@
   <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,300;0,7..72,400;1,7..72,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <noscript>
     <style>
-      /* without JS the film unrolls as plain stacked sections */
-      .film-track { height: auto !important; }
-      .film-stage { position: static !important; height: auto !important; display: block !important; overflow: visible !important; padding: 4rem 0; }
-      .stage-head { position: static !important; margin-bottom: 3rem; }
-      .chapter { opacity: 1 !important; visibility: visible !important; margin: 0 0 4rem; }
       #scene { display: none; }
-      .scroll-cue { display: none; }
+      @media (max-width: 768px) {
+        .menu-toggle { display: none !important; }
+        .site-nav { display: flex !important; position: static !important; }
+      }
     </style>
   </noscript>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- the film: one order travelling through the machine -->
+  <!-- 3D backdrop: shows only behind the first and last screen -->
   <canvas id="scene" aria-hidden="true"></canvas>
-  <!-- CSS-only backdrop used when 3D is unavailable / reduced motion -->
+  <!-- CSS-only backdrop for phones, weak GPUs and reduced motion -->
   <div class="bg-fallback" aria-hidden="true"></div>
   <div class="vignette" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
 
   <header class="site-head">
-    <a class="brand" href="#top" aria-label="Arkadev Banerjee — home">
-      ARKADEV<span class="brand-dot">●</span>
-    </a>
-    <nav class="site-nav" aria-label="Primary">
-      <a href="#journey">Tracking</a>
-      <a href="#shipped">Manifest</a>
+    <a class="brand" href="#top">Arkadev Banerjee</a>
+    <nav class="site-nav" id="site-nav" aria-label="Primary">
+      <a href="#about">About</a>
+      <a href="#projects">Projects</a>
+      <a href="#experience">Experience</a>
       <a href="#contact">Contact</a>
+      <a class="nav-resume" href="Profile.pdf" target="_blank" rel="noopener">Résumé</a>
     </nav>
+    <button class="btn btn-ghost menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open site navigation">
+      <span>Menu</span>
+      <span class="menu-toggle-icon" aria-hidden="true"><i></i><i></i></span>
+    </button>
     <a class="btn btn-ghost head-resume" href="Profile.pdf" target="_blank" rel="noopener">Résumé</a>
     <div class="scroll-progress" aria-hidden="true"><span></span></div>
   </header>
 
-  <!-- waybill rail: status advances as the order travels -->
-  <aside class="order-rail micro" id="order-rail" aria-hidden="true">
-    <span class="rail-dot"></span>
-    <span class="rail-no">ORDER Nº 2021·1207</span>
-    <span class="rail-status" id="rail-status">ORDER PLACED</span>
-  </aside>
-
-  <div class="scroll-cue micro" id="scroll-cue" aria-hidden="true">
-    <span class="cue-ring"><span>▾</span></span>
-    <span>SCROLL TO FOLLOW THE ORDER</span>
-  </div>
-
   <main id="main">
-    <!-- ============ HERO ============ -->
     <section class="hero" id="top">
-      <p class="micro hero-kicker">MADE IN KOLKATA. BUILT FOR SCALE.</p>
-      <h1 class="hero-wordmark display">ARKADEV</h1>
-      <p class="hero-thesis">I build the <em>invisible</em> systems that move commerce.</p>
-
-      <div class="hero-stats micro" role="list">
-        <span role="listitem"><b>UPTIME</b> 4.5 yrs</span>
-        <span role="listitem"><b>SERVICES</b> 15+</span>
-        <span role="listitem"><b>TEAMS</b> 5</span>
-        <span role="listitem"><b>REGION</b> ap-south-1</span>
-      </div>
-
-      <aside class="hero-card">
-        <p class="micro">SDE-II @ CITYMALL — DISTRIBUTED SYSTEMS</p>
-        <hr />
-        <p>
-          Four years in the machinery of Indian e-commerce — orders, catalogues,
-          capacity, caches — and now the AI agents that run on top of it all.
-          Below: what happens after you tap <b>Buy</b>.
+      <div class="hero-copy">
+        <h1 class="hero-title">I build software that has to work.</h1>
+        <p class="hero-thesis">
+          Backend engineer in Kolkata. I like systems where a mistake costs something
+          real: a lost sale, a wrong payment, a truck that leaves late.
         </p>
-      </aside>
-    </section>
-
-    <!-- ============ THE FILM: FIVE HOPS ============ -->
-    <section class="film" id="journey" aria-label="Career journey — one order, five hops">
-      <div class="film-track">
-        <div class="film-stage">
-          <header class="stage-head">
-            <p class="micro kicker">/ TRACKING — ONE ORDER, FIVE HOPS</p>
-            <p class="micro stage-counter" aria-hidden="true">HOP <span id="hop-now">01</span> / 05</p>
-          </header>
-
-          <article class="chapter" data-chapter="0">
-            <p class="micro ch-label">HOP 01 · INGRESS · DEC 2021</p>
-            <h2 class="ch-title">Scrape the market</h2>
-            <p class="ch-body">
-              Fresh out of college, straight into production. I started where data
-              enters the system — building web scrapers for price benchmarking across
-              the Indian market, feeding the engines behind dynamic pricing and
-              marketing strategy.
-            </p>
-            <p class="micro ch-stack">PYTHON · NODE.JS · SCRAPING&nbsp;AT&nbsp;SCALE</p>
-          </article>
-
-          <article class="chapter" data-chapter="1">
-            <p class="micro ch-label">HOP 02 · CATALOGUE</p>
-            <h2 class="ch-title">A store for every product</h2>
-            <p class="ch-body">
-              Then I went deeper: the product store. I helped build a distributed
-              catalogue system flexible enough to absorb constant change — new
-              products, new attributes, new sellers — without ever stopping the machine.
-            </p>
-            <p class="micro ch-stack">NODE.JS · POSTGRESQL · MONGODB</p>
-          </article>
-
-          <article class="chapter" data-chapter="2">
-            <p class="micro ch-label">HOP 03 · PLATFORM</p>
-            <h2 class="ch-title">Rewrite the order machine</h2>
-            <p class="ch-body">
-              On the platform team I owned shared systems and internal tooling — and a
-              complete, ground-up rewrite of the order service: the pipeline every
-              single order flows through. You don't get to pause commerce while you
-              replace its heart.
-            </p>
-            <p class="micro ch-stack">NODE.JS · KAFKA · REDIS · POSTGRES</p>
-          </article>
-
-          <article class="chapter" data-chapter="3">
-            <p class="micro ch-label">HOP 04 · INFERENCE</p>
-            <h2 class="ch-title">Teach the system taste</h2>
-            <p class="ch-body">
-              With the data-science team I worked on ML-based recommendation systems —
-              squeezing storage, accelerating data access, and turning behavioural
-              signals into suggestions people actually wanted.
-            </p>
-            <p class="micro ch-stack">PYTHON · ML · STORAGE&nbsp;EFFICIENCY</p>
-          </article>
-
-          <article class="chapter" data-chapter="4">
-            <p class="micro ch-label">HOP 05 · OPERATIONS · SDE-II SINCE OCT 2023</p>
-            <h2 class="ch-title">Move atoms, not just bits</h2>
-            <p class="ch-body">
-              Software is easy; trucks are hard. Today I optimize warehouse and
-              logistics capacity — and build the atomic guardrails (Redis&nbsp;+&nbsp;Lua)
-              that keep distributed checkout honest under peak festival load.
-            </p>
-            <p class="micro ch-stack">GO · REDIS · LUA · CAPACITY&nbsp;PLANNING</p>
-          </article>
+        <div class="hero-actions">
+          <a class="btn btn-solid" href="#about">About me</a>
+          <a class="btn btn-ghost" href="#projects">Things I built</a>
         </div>
       </div>
     </section>
 
-    <!-- ============ PAPER INTERLUDE ============ -->
     <div class="paper-zone">
-      <!-- shipped systems -->
-      <section class="shipped section" id="shipped">
-        <header class="section-head">
-          <p class="micro kicker">/ MANIFEST — SHIPPED TO PRODUCTION</p>
-          <h2 class="section-title">Systems that carry real orders<span class="accent">.</span></h2>
-          <p class="section-sub">CityMall work described from orbit — the interesting details live in production.</p>
-        </header>
-
-        <div class="cards">
-          <article class="card">
-            <div class="card-top micro"><span class="svc-name">order-service/v2</span><span class="svc-status"><i></i>LIVE · CORE</span></div>
-            <p class="card-body">Ground-up rewrite of the pipeline every order flows through — resilient, observable, and built to be replaced without downtime.</p>
-            <p class="micro card-stack">NODE.JS · KAFKA · POSTGRES</p>
-          </article>
-          <article class="card">
-            <div class="card-top micro"><span class="svc-name">atomic-caps</span><span class="svc-status"><i></i>LIVE · CORE</span></div>
-            <p class="card-body">Race-free promotional caps for distributed checkout. Redis + Lua — atomic where it matters, because money doesn't forgive race conditions.</p>
-            <p class="micro card-stack">REDIS · LUA</p>
-          </article>
-          <article class="card">
-            <div class="card-top micro"><span class="svc-name">product-store</span><span class="svc-status"><i></i>LIVE · CORE</span></div>
-            <p class="card-body">The distributed catalogue behind search and discovery — schema-flexible, write-heavy, and always on.</p>
-            <p class="micro card-stack">NODE.JS · POSTGRESQL · MONGODB</p>
-          </article>
-          <article class="card">
-            <div class="card-top micro"><span class="svc-name">capacity-engine</span><span class="svc-status"><i></i>LIVE · CORE</span></div>
-            <p class="card-body">Warehouse &amp; logistics capacity planning — deciding what the network can promise, and when it can deliver.</p>
-            <p class="micro card-stack">GO · POSTGRESQL</p>
-          </article>
-          <article class="card">
-            <div class="card-top micro"><span class="svc-name">slack-agent</span><span class="svc-status"><i></i>LIVE · LAB</span></div>
-            <p class="card-body">A personal AI chief-of-staff living in Slack — approval-bus architecture, human-in-the-loop by design, and $0 when idle.</p>
-            <p class="micro card-stack">TYPESCRIPT · LLM&nbsp;AGENTS</p>
-          </article>
-          <article class="card">
-            <div class="card-top micro"><span class="svc-name">finops-extract</span><span class="svc-status"><i></i>LIVE · LAB</span></div>
-            <p class="card-body">An LLM-powered pipeline that turns messy cloud invoices into clean, queryable cost analytics.</p>
-            <p class="micro card-stack">PYTHON · LLMS</p>
-          </article>
-        </div>
-
-        <div class="archive">
-          <p class="micro kicker">— ARCHIVE / EARLIER BUILDS</p>
-          <ul class="archive-list">
-            <li><span class="svc-name">kharcha</span><span class="arch-desc">Android expense tracker, native Kotlin</span></li>
-            <li><span class="svc-name">graph-visualizer</span><span class="arch-desc">Graph-algorithm visualizer, authored as a JetBrains Academy (Stepik) project for learners worldwide</span></li>
-            <li><span class="svc-name">teleneuro-backend</span><span class="arch-desc">WebSocket + video-streaming backend for a teleneurology platform (Manastik)</span></li>
-            <li><span class="svc-name">chain-registry</span><span class="arch-desc">Blockchain-backed crime registration — Top-20 in India (SRIIH), Manthan 2021 grand finale</span></li>
-          </ul>
-        </div>
-      </section>
-
-      <!-- skills -->
-      <section class="manifest section" id="manifest">
-        <header class="section-head">
-          <p class="micro kicker">/ BILL OF MATERIALS</p>
-          <h2 class="section-title">What the machine is made of<span class="accent">.</span></h2>
-        </header>
-        <dl class="manifest-grid">
-          <div class="manifest-group">
-            <dt class="micro"><i class="node-dot"></i>LANGUAGES</dt>
-            <dd>TypeScript / Node.js · Go · Python · Java · Rust · C</dd>
-          </div>
-          <div class="manifest-group">
-            <dt class="micro"><i class="node-dot"></i>DATASTORES</dt>
-            <dd>PostgreSQL · Redis · MongoDB · DynamoDB</dd>
-          </div>
-          <div class="manifest-group">
-            <dt class="micro"><i class="node-dot"></i>STREAMS &amp; INFRA</dt>
-            <dd>Kafka · Docker · AWS · microservice architecture</dd>
-          </div>
-          <div class="manifest-group">
-            <dt class="micro"><i class="node-dot"></i>PRACTICE</dt>
-            <dd>Distributed systems · caching · capacity planning · production debugging</dd>
-          </div>
-          <div class="manifest-group">
-            <dt class="micro"><i class="node-dot"></i>AI&nbsp;ERA</dt>
-            <dd>LLM agents · AI-assisted engineering · human-in-the-loop tooling</dd>
-          </div>
-        </dl>
-      </section>
-
-      <!-- about -->
       <section class="about section" id="about">
-        <header class="section-head">
-          <p class="micro kicker">/ THE HUMAN IN THE LOOP</p>
-          <h2 class="section-title">Hello, I'm Arka<span class="accent">.</span></h2>
-        </header>
-        <div class="about-cols">
-          <p>
-            I'm a backend engineer in Kolkata who likes systems with consequences:
-            orders, money, trucks, time. Four-plus years at CityMall took me through
-            five teams — from scraping market data to running operations infrastructure —
-            and left me with a conviction that <b>reliability is a feature users feel</b>.
-          </p>
-          <p>
-            These days I'm equally obsessed with the AI layer: building agents that do
-            real work under human approval, and tooling that makes knowledge compound
-            instead of evaporate.
-          </p>
-          <p class="micro about-edu">
-            B.TECH, COMPUTER SCIENCE — BENGAL INSTITUTE OF TECHNOLOGY (2019–2023) · CGPA 9.4
-          </p>
+        <h2 class="section-title">About me</h2>
+        <div class="about-grid">
+          <div class="about-text">
+            <p>
+              I'm a backend engineer in Kolkata who likes systems with consequences:
+              orders, money, trucks, time. Five teams at CityMall, from market data and
+              catalogues to order flows and warehouse operations, left me convinced that
+              <b>reliability is a feature users feel</b>.
+            </p>
+            <p>
+              I started early. In my third year of college I was writing programming
+              projects for JetBrains Academy and building the backend of a teleneurology
+              platform as an intern. That December I took a full-time job, and I finished
+              the degree alongside it.
+            </p>
+            <p>
+              These days I spend as much time on AI tooling. I run several AI coding agents
+              side by side on the same code, and I build the plumbing around them: routing,
+              memory and guardrails, so the work stays under human approval.
+            </p>
+          </div>
+          <dl class="facts">
+            <div><dt>Based in</dt><dd>Kolkata, India</dd></div>
+            <div><dt>Now</dt><dd>SDE-II at CityMall, there since 2021</dd></div>
+            <div><dt>Studied</dt><dd>B.Tech in Computer Science, Bengal Institute of Technology, 2019 to 2023. CGPA 9.4.</dd></div>
+            <div><dt>Cares about</dt><dd>Distributed systems, reliability, human-guided AI</dd></div>
+            <div><dt>Recent trips</dt><dd>Kashmir in 2022, Kerala in 2024</dd></div>
+          </dl>
         </div>
+      </section>
+
+      <section class="projects section" id="projects">
+        <h2 class="section-title">Things I built on my own</h2>
+        <p class="section-sub">Side projects and tools, made because I wanted them to exist.</p>
+
+        <div class="project-grid">
+          <article class="project is-linked">
+            <h3><a href="https://github.com/arkadevbanerjee/submux" target="_blank" rel="noopener">submux</a></h3>
+            <p>A local relay that lets one Claude Code session run each subagent tier on a different subscription. It never swaps one model for another behind your back.</p>
+            <p class="meta"><span>Go</span><span class="ext">On GitHub</span></p>
+          </article>
+          <article class="project">
+            <h3>Starling</h3>
+            <p>Control software for drone light shows, built for fleets of thousands. It is simulator-first, so a whole show can be flown, aborted and broken without owning a single drone.</p>
+            <p class="meta"><span>Go, MAVLink</span></p>
+          </article>
+          <article class="project is-linked">
+            <h3><a href="https://github.com/arkadevbanerjee/grammar-fix-hotkey" target="_blank" rel="noopener">grammar-fix-hotkey</a></h3>
+            <p>A macOS hotkey that fixes the grammar of any selected text, in any app, in about a second. It also turns Hinglish into clean English.</p>
+            <p class="meta"><span>Lua, Hammerspoon</span><span class="ext">On GitHub</span></p>
+          </article>
+          <article class="project">
+            <h3>Burn</h3>
+            <p>A local-first dashboard that shows where my AI coding usage and subscriptions go, across Claude Code, Codex and Grok.</p>
+            <p class="meta"><span>TypeScript, React, SQLite</span></p>
+          </article>
+          <article class="project">
+            <h3>Kharcha</h3>
+            <p>An Android expense tracker, written in native Kotlin.</p>
+            <p class="meta"><span>Kotlin, Android</span></p>
+          </article>
+          <article class="project">
+            <h3>meta-adblock</h3>
+            <p>Blocks Meta's ads and trackers for every device on the network, at the router. Three layers: a DNS blocklist, a DNS hijack and TLS-level drops.</p>
+            <p class="meta"><span>OpenWrt, nftables</span></p>
+          </article>
+          <article class="project">
+            <h3>Slack AI assistant</h3>
+            <p>A personal chief-of-staff that lived in Slack: it read my inbox, drafted replies and ran routine actions. Every action waited for my sign-off, and it cost nothing while idle.</p>
+            <p class="meta"><span>TypeScript, LLM agents</span></p>
+          </article>
+          <article class="project">
+            <h3>Taalash</h3>
+            <p>A blockchain-backed crime-registration system that protects police records from tampering and lets citizens file reports online. Top 20 in India at the Manthan 2021 grand finale.</p>
+            <p class="meta"><span>Node.js, Angular, blockchain</span></p>
+          </article>
+          <article class="project is-linked">
+            <h3><a href="https://github.com/arkadevbanerjee/Spark-Project" target="_blank" rel="noopener">Spark</a></h3>
+            <p>A website made for differently abled kids, built in 2020.</p>
+            <p class="meta"><span>Web</span><span class="ext">On GitHub</span></p>
+          </article>
+        </div>
+      </section>
+
+      <section class="experience section" id="experience">
+        <h2 class="section-title">Where I have worked</h2>
+        <p class="section-sub">CityMall, December 2021 to now. SDE-II since October 2023.</p>
+
+        <ol class="rows timeline">
+          <li>
+            <span class="row-name">Market data<small>from Dec 2021</small></span>
+            <div>
+              <h3>Scraping the market</h3>
+              <p>I started where data enters the system: web scrapers for price benchmarking across the Indian market, feeding dynamic pricing and marketing.</p>
+              <p class="meta">Python, Node.js</p>
+            </div>
+          </li>
+          <li>
+            <span class="row-name">Catalogue</span>
+            <div>
+              <h3>A store for every product</h3>
+              <p>I helped build a distributed catalogue flexible enough to take constant change (new products, new attributes, new sellers) without stopping.</p>
+              <p class="meta">Node.js, PostgreSQL, MongoDB</p>
+            </div>
+          </li>
+          <li>
+            <span class="row-name">Platform</span>
+            <div>
+              <h3>Rewriting the order service</h3>
+              <p>I owned shared systems and internal tooling, and a ground-up rewrite of the order service, the pipeline all orders flow through. You do not get to pause commerce while you replace its heart.</p>
+              <p class="meta">Node.js, Kafka, Redis, PostgreSQL</p>
+            </div>
+          </li>
+          <li>
+            <span class="row-name">Data science</span>
+            <div>
+              <h3>Recommendations</h3>
+              <p>I worked on ML-based recommendation systems: cutting storage, speeding up data access, and turning behaviour signals into suggestions people wanted.</p>
+              <p class="meta">Python, ML</p>
+            </div>
+          </li>
+          <li>
+            <span class="row-name">Operations<small>today</small></span>
+            <div>
+              <h3>Warehouse and delivery capacity</h3>
+              <p>I work on warehouse and logistics capacity: deciding what the network can promise, and when. I also build the atomic limits, in Redis and Lua, that keep checkout honest under festival load, and I built an LLM pipeline that turns messy cloud invoices into cost data you can query.</p>
+              <p class="meta">Go, Redis, Lua, PostgreSQL, Python</p>
+            </div>
+          </li>
+        </ol>
+
+        <h3 class="sub-head">Before that</h3>
+        <ul class="rows">
+          <li><span class="row-name">JetBrains Academy<small>2021, project author</small></span><span>I wrote two teaching projects for learners worldwide, the Graph Algorithm Visualizer and Hyper Collections: the idea, the stage-by-stage curriculum and the tests that grade each solution.</span></li>
+          <li><span class="row-name">Manastik<small>2021, intern</small></span><span>Backend for a teleneurology platform: APIs, WebSocket servers, video streaming and a neurorehabilitation ML service.</span></li>
+        </ul>
+      </section>
+
+      <section class="words section" id="words">
+        <h2 class="section-title">What colleagues say</h2>
+        <div class="quotes">
+          <figure>
+            <blockquote>His technical skills and problem-solving abilities significantly enhanced our startup's operations and fostered a culture of innovation.</blockquote>
+            <figcaption class="meta">Nirbhay Luthra, former colleague</figcaption>
+          </figure>
+          <figure>
+            <blockquote>The way he quickly picked up pace after joining was a positive surprise to everyone.</blockquote>
+            <figcaption class="meta">Soubhik Das, mentor in 2021</figcaption>
+          </figure>
+        </div>
+        <p class="meta words-src">From recommendations on <a href="https://linkedin.com/in/arkadevbanerjee" target="_blank" rel="noopener">LinkedIn</a>.</p>
+      </section>
+
+      <section class="toolkit section" id="toolkit">
+        <h2 class="section-title">Tools I work with</h2>
+        <dl class="rows">
+          <div><dt class="row-name">Languages</dt><dd>TypeScript and Node.js, Go, Python, Java, Rust, C</dd></div>
+          <div><dt class="row-name">Datastores</dt><dd>PostgreSQL, Redis, MongoDB, DynamoDB</dd></div>
+          <div><dt class="row-name">Streams and infra</dt><dd>Kafka, Docker, AWS, microservices</dd></div>
+          <div><dt class="row-name">Practice</dt><dd>Distributed systems, caching, capacity planning, production debugging</dd></div>
+          <div><dt class="row-name">AI</dt><dd>LLM agents, AI-assisted engineering, human-in-the-loop tooling</dd></div>
+        </dl>
       </section>
     </div>
 
-    <!-- ============ DELIVERED (contact) ============ -->
-    <section class="delivered section" id="contact">
-      <p class="micro kicker">/ FINAL HOP — STATUS UPDATE</p>
-      <h2 class="delivered-word display">DELIVERED<span class="accent">.</span></h2>
-      <p class="delivered-sub">Every order ends at a doorstep. This one ends at yours — let's build something that doesn't fall over.</p>
-      <div class="contact-actions">
-        <a class="btn btn-solid" href="mailto:arkadev220701@gmail.com">arkadev220701@gmail.com</a>
-        <a class="btn btn-ghost" href="https://github.com/arkadevbanerjee" target="_blank" rel="noopener">GitHub</a>
-        <a class="btn btn-ghost" href="https://linkedin.com/in/arkadevbanerjee" target="_blank" rel="noopener">LinkedIn</a>
-        <a class="btn btn-ghost" href="Profile.pdf" target="_blank" rel="noopener">Résumé&nbsp;↓</a>
+    <section class="contact section" id="contact">
+      <div class="contact-copy">
+        <h2 class="contact-title">Let's talk.</h2>
+        <p class="contact-sub">I enjoy talking about reliable systems, thoughtful AI, and the small details that make software useful.</p>
+        <div class="contact-actions">
+          <a class="btn btn-solid" href="mailto:arkadev220701@gmail.com">Email me</a>
+          <a class="btn btn-ghost" href="https://github.com/arkadevbanerjee" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn btn-ghost" href="https://linkedin.com/in/arkadevbanerjee" target="_blank" rel="noopener">LinkedIn</a>
+          <a class="btn btn-ghost" href="https://x.com/arkadevbanerji" target="_blank" rel="noopener">X</a>
+          <a class="btn btn-ghost" href="Profile.pdf" target="_blank" rel="noopener">Résumé</a>
+        </div>
       </div>
-      <footer class="site-foot micro">
-        <span>© 2026 ARKADEV BANERJEE — DESIGNED &amp; ENGINEERED IN KOLKATA</span>
-        <span>THREE.JS · GSAP · TOO MANY PACKETS</span>
+      <footer class="site-foot meta">
+        <span>© 2026 Arkadev Banerjee</span>
+        <span>Made in Kolkata</span>
       </footer>
     </section>
   </main>

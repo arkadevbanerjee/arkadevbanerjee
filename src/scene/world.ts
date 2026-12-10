@@ -1,4 +1,5 @@
-// The five set-pieces the order travels through, plus the night-city finale.
+// The set-pieces behind the first screen (conveyor, ingress ring) and the
+// contact section (depot yard, night city).
 // Everything is instanced primitives under one warm key light — the cinematic
 // look comes from bloom + fog + the packet's travelling point light.
 import {
@@ -19,9 +20,8 @@ import {
   Points,
   PointsMaterial,
   TorusGeometry,
-  Vector3,
 } from 'three'
-import { HOPS, CITY_Z } from '../content/data'
+import { INGRESS_Z, DEPOT_Z, CITY_Z } from '../content/data'
 
 const AMBER = 0xffa02e
 const EMBER = 0xe6500a
@@ -125,162 +125,6 @@ function buildIngress(group: Group, z: number, mul: number) {
   swarm.add(ring)
   group.add(swarm)
   return swarm
-}
-
-/* ---------- hop 2: catalogue aisle ---------- */
-function buildCatalogue(group: Group, z: number, mul: number) {
-  const rand = rng(2023)
-  const rows = 7
-  const cols = Math.round(16 * mul)
-  const boxGeo = new BoxGeometry(0.8, 0.8, 0.8)
-
-  for (const side of [-1, 1]) {
-    const wall = new InstancedMesh(boxGeo, structural(), rows * cols)
-    let k = 0
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        if (rand() < 0.12) {
-          // gaps make it read as shelving, not a wall
-          dummy.scale.setScalar(0.0001)
-        } else {
-          dummy.scale.set(0.7 + rand() * 0.3, 0.55 + rand() * 0.45, 0.7 + rand() * 0.3)
-        }
-        dummy.position.set(side * 4.3, 0.6 + r * 1.05, z + 8 - c * 1.1)
-        dummy.rotation.set(0, (rand() - 0.5) * 0.12, 0)
-        dummy.updateMatrix()
-        wall.setMatrixAt(k++, dummy.matrix)
-      }
-    }
-    group.add(wall)
-
-    // shelf rails
-    for (let r = 0; r <= rows; r++) {
-      const shelf = new Mesh(
-        new BoxGeometry(1.1, 0.06, cols * 1.1 + 1),
-        new MeshStandardMaterial({ color: DARKER, roughness: 0.8 }),
-      )
-      shelf.position.set(side * 4.3, 0.08 + r * 1.05, z + 8 - (cols * 1.1) / 2)
-      group.add(shelf)
-    }
-  }
-
-  // picked SKUs glowing on the shelves
-  const picks = new InstancedMesh(new BoxGeometry(0.5, 0.5, 0.5), glow(AMBER), Math.round(12 * mul))
-  for (let i = 0; i < picks.count; i++) {
-    const side = rand() > 0.5 ? 1 : -1
-    dummy.position.set(
-      side * 3.9,
-      0.72 + Math.floor(rand() * rows) * 1.05,
-      z + 8 - Math.floor(rand() * cols) * 1.1,
-    )
-    dummy.rotation.set(0, rand(), 0)
-    dummy.scale.setScalar(0.7 + rand() * 0.5)
-    dummy.updateMatrix()
-    picks.setMatrixAt(i, dummy.matrix)
-  }
-  group.add(picks)
-}
-
-/* ---------- hop 3: platform lanes (partitions feeding the gate) ---------- */
-function buildPlatform(group: Group, z: number, mul: number) {
-  const rand = rng(777)
-  const lanes: Group[] = []
-  const laneCount = 5
-  for (let l = 0; l < laneCount; l++) {
-    const x = (l - (laneCount - 1) / 2) * 1.6
-    const rail = new Mesh(new BoxGeometry(0.9, 0.1, 20), structural())
-    rail.position.set(x, 0.5, z + 3)
-    group.add(rail)
-
-    const lane = new Group()
-    const q = Math.round(9 * mul)
-    const cubes = new InstancedMesh(
-      new BoxGeometry(0.42, 0.42, 0.42),
-      new MeshStandardMaterial({
-        color: 0x3a2410,
-        roughness: 0.6,
-        emissive: EMBER,
-        emissiveIntensity: 0.35,
-      }),
-      q,
-    )
-    for (let i = 0; i < q; i++) {
-      dummy.position.set(x, 0.82, z + 11 - i * 2.1 - rand() * 0.6)
-      dummy.rotation.set(0, rand() * 0.4, 0)
-      dummy.scale.setScalar(1)
-      dummy.updateMatrix()
-      cubes.setMatrixAt(i, dummy.matrix)
-    }
-    lane.add(cubes)
-    lane.userData.speed = 0.55 + l * 0.17
-    group.add(lane)
-    lanes.push(lane)
-  }
-
-  const gate = new Mesh(new TorusGeometry(2.4, 0.07, 10, 56), glow(AMBER))
-  gate.position.set(0, 1.6, z - 7)
-  group.add(gate)
-
-  const gateInner = new Mesh(new TorusGeometry(1.7, 0.03, 8, 48), glow(EMBER, 0.8))
-  gateInner.position.copy(gate.position)
-  group.add(gateInner)
-  return { lanes, gate, gateInner }
-}
-
-/* ---------- hop 4: inference field ---------- */
-function buildInference(group: Group, z: number, mul: number) {
-  const rand = rng(42)
-  const field = new Group()
-  field.position.set(0, 2.2, z)
-
-  const n = Math.round(320 * mul)
-  const pos = new Float32Array(n * 3)
-  const pts: Vector3[] = []
-  for (let i = 0; i < n; i++) {
-    const v = new Vector3((rand() - 0.5) * 15, (rand() - 0.5) * 7, (rand() - 0.5) * 15)
-    pts.push(v)
-    pos.set([v.x, v.y, v.z], i * 3)
-  }
-  const geo = new BufferGeometry()
-  geo.setAttribute('position', new BufferAttribute(pos, 3))
-  field.add(
-    new Points(
-      geo,
-      new PointsMaterial({
-        color: AMBER,
-        size: 0.09,
-        transparent: true,
-        opacity: 0.85,
-        blending: AdditiveBlending,
-        depthWrite: false,
-      }),
-    ),
-  )
-
-  // sparse synapse lines between near neighbours
-  const linePos: number[] = []
-  for (let i = 0; i < n; i++) {
-    for (let tries = 0; tries < 2; tries++) {
-      const j = Math.floor(rand() * n)
-      if (j !== i && pts[i].distanceTo(pts[j]) < 2.6) linePos.push(...pts[i].toArray(), ...pts[j].toArray())
-    }
-  }
-  const lineGeo = new BufferGeometry()
-  lineGeo.setAttribute('position', new BufferAttribute(new Float32Array(linePos), 3))
-  field.add(
-    new LineSegments(
-      lineGeo,
-      new LineBasicMaterial({
-        color: EMBER,
-        transparent: true,
-        opacity: 0.22,
-        blending: AdditiveBlending,
-        depthWrite: false,
-      }),
-    ),
-  )
-  group.add(field)
-  return field
 }
 
 /* ---------- finale: the night city ---------- */
@@ -407,14 +251,10 @@ export function buildWorld(mul: number) {
   const group = new Group()
 
   const dashes = buildConveyor(group)
-  const swarm = buildIngress(group, HOPS[0].z, mul)
-  buildCatalogue(group, HOPS[1].z, mul)
-  const platform = buildPlatform(group, HOPS[2].z, mul)
-  const field = buildInference(group, HOPS[3].z, mul)
-  buildDepot(group, HOPS[4].z, mul)
+  const swarm = buildIngress(group, INGRESS_Z, mul)
+  buildDepot(group, DEPOT_Z, mul)
 
-  // hop 5 (ops) is the overview: the network seen from above is the set-piece —
-  // a floor grid ties the corridor together under the rising camera
+  // a floor grid ties the corridor together
   const gridPos: number[] = []
   for (let i = -8; i <= 8; i++) {
     gridPos.push(i * 3, 0, 12, i * 3, 0, -226)
@@ -451,14 +291,6 @@ export function buildWorld(mul: number) {
       dashes.instanceMatrix.needsUpdate = true
 
       swarm.rotation.z = t * 0.12
-      field.rotation.y = t * 0.05
-
-      for (const lane of platform.lanes) {
-        lane.position.z = -((t * lane.userData.speed) % 2.1)
-      }
-      const pulse = 1 + Math.sin(t * 2.2) * 0.035
-      platform.gate.scale.setScalar(pulse)
-      platform.gateInner.rotation.z = t * 0.6
       city.padRing.rotation.z = t * 0.8
     },
   }
