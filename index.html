@@ -101,7 +101,6 @@
             <div><dt>Now</dt><dd>SDE-II at CityMall, there since 2021</dd></div>
             <div><dt>Studied</dt><dd>B.Tech in Computer Science, Bengal Institute of Technology, 2019 to 2023. CGPA 9.4.</dd></div>
             <div><dt>Cares about</dt><dd>Distributed systems, reliability, human-guided AI</dd></div>
-            <div><dt>Recent trips</dt><dd>Kashmir in 2022, Kerala in 2024</dd></div>
           </dl>
         </div>
       </section>
@@ -113,33 +112,23 @@
         <div class="project-grid">
           <article class="project is-linked">
             <h3><a href="https://github.com/arkadevbanerjee/submux" target="_blank" rel="noopener">submux</a></h3>
-            <p>A local relay that lets one Claude Code session run each subagent tier on a different subscription. It never swaps one model for another behind your back.</p>
+            <p>A local relay that lets one Claude Code session run each subagent tier on a different subscription. It never swaps one model for another behind your back. Open source, with CI and security scanning.</p>
             <p class="meta"><span>Go</span><span class="ext">On GitHub</span></p>
           </article>
           <article class="project">
-            <h3>Starling</h3>
-            <p>Control software for drone light shows, built for fleets of thousands. It is simulator-first, so a whole show can be flown, aborted and broken without owning a single drone.</p>
-            <p class="meta"><span>Go, MAVLink</span></p>
+            <h3>Kharcha</h3>
+            <p>An AI-first personal finance app for Android. It reads Indian bank and UPI text messages, pulls each transaction out with Gemini and sorts it into categories, on your own phone.</p>
+            <p class="meta"><span>Kotlin, Compose, Room, Firebase</span></p>
+          </article>
+          <article class="project">
+            <h3>A multi-agent dev setup</h3>
+            <p>Three AI coding agents working side by side on the same code. Around them I built a memory wiki that maintains itself, guardrails that stop irreversible actions, and Burn, a local dashboard of where the usage goes.</p>
+            <p class="meta"><span>TypeScript, Python, SQLite</span></p>
           </article>
           <article class="project is-linked">
             <h3><a href="https://github.com/arkadevbanerjee/grammar-fix-hotkey" target="_blank" rel="noopener">grammar-fix-hotkey</a></h3>
             <p>A macOS hotkey that fixes the grammar of any selected text, in any app, in about a second. It also turns Hinglish into clean English.</p>
             <p class="meta"><span>Lua, Hammerspoon</span><span class="ext">On GitHub</span></p>
-          </article>
-          <article class="project">
-            <h3>Burn</h3>
-            <p>A local-first dashboard that shows where my AI coding usage and subscriptions go, across Claude Code, Codex and Grok.</p>
-            <p class="meta"><span>TypeScript, React, SQLite</span></p>
-          </article>
-          <article class="project">
-            <h3>Kharcha</h3>
-            <p>An Android expense tracker, written in native Kotlin.</p>
-            <p class="meta"><span>Kotlin, Android</span></p>
-          </article>
-          <article class="project">
-            <h3>meta-adblock</h3>
-            <p>Blocks Meta's ads and trackers for every device on the network, at the router. Three layers: a DNS blocklist, a DNS hijack and TLS-level drops.</p>
-            <p class="meta"><span>OpenWrt, nftables</span></p>
           </article>
           <article class="project">
             <h3>Slack AI assistant</h3>
@@ -151,64 +140,74 @@
             <p>A blockchain-backed crime-registration system that protects police records from tampering and lets citizens file reports online. Top 20 in India at the Manthan 2021 grand finale.</p>
             <p class="meta"><span>Node.js, Angular, blockchain</span></p>
           </article>
-          <article class="project is-linked">
-            <h3><a href="https://github.com/arkadevbanerjee/Spark-Project" target="_blank" rel="noopener">Spark</a></h3>
-            <p>A website made for differently abled kids, built in 2020.</p>
-            <p class="meta"><span>Web</span><span class="ext">On GitHub</span></p>
-          </article>
         </div>
+
+        <h3 class="sub-head">Also</h3>
+        <ul class="rows">
+          <li><span class="row-name">Starling</span><span>Control software for drone light shows, built for fleets of thousands. Simulator-first, so a whole show can be flown, aborted and broken without owning a drone.</span></li>
+          <li><span class="row-name">This website</span><span>Three.js and TypeScript. The source is <a class="inline-link" href="https://github.com/arkadevbanerjee/arkadevbanerjee" target="_blank" rel="noopener">on GitHub</a>.</span></li>
+        </ul>
       </section>
 
       <section class="experience section" id="experience">
         <h2 class="section-title">Where I have worked</h2>
-        <p class="section-sub">CityMall, December 2021 to now. SDE-II since October 2023.</p>
+        <p class="section-sub">CityMall, December 2021 to now. SDE-II since October 2023. Biggest work first.</p>
 
         <ol class="rows timeline">
           <li>
-            <span class="row-name">Market data<small>from Dec 2021</small></span>
+            <span class="row-name">Orders</span>
             <div>
-              <h3>Scraping the market</h3>
-              <p>I started where data enters the system: web scrapers for price benchmarking across the Indian market, feeding dynamic pricing and marketing.</p>
-              <p class="meta">Python, Node.js</p>
+              <h3>The order service</h3>
+              <p>I led the ground-up rewrite of the service that carries hundreds of thousands of orders a day, and shipped it live as a drop-in replacement. I am still its main author.</p>
+            </div>
+          </li>
+          <li>
+            <span class="row-name">Payments</span>
+            <div>
+              <h3>Paying online at checkout</h3>
+              <p>I built the payment flow (cards, UPI, net banking, EMI) across backend, Android and iOS, and closed the races where money was taken but no order was made.</p>
+            </div>
+          </li>
+          <li>
+            <span class="row-name">Delivery</span>
+            <div>
+              <h3>Delivery promise and capacity</h3>
+              <p>The systems that decide what date the warehouse and delivery network can promise each order, and that stop taking orders a route cannot carry.</p>
+            </div>
+          </li>
+          <li>
+            <span class="row-name">Pricing</span>
+            <div>
+              <h3>Fees and promotions</h3>
+              <p>I moved delivery, next-day and high-demand fees onto one config-driven engine the business tunes without a deploy. Promotion caps are atomic, in Redis and Lua.</p>
             </div>
           </li>
           <li>
             <span class="row-name">Catalogue</span>
             <div>
-              <h3>A store for every product</h3>
-              <p>I helped build a distributed catalogue flexible enough to take constant change (new products, new attributes, new sellers) without stopping.</p>
-              <p class="meta">Node.js, PostgreSQL, MongoDB</p>
+              <h3>The live catalogue and recommendations</h3>
+              <p>I am a main author of the catalogue behind search and discovery, millions of products changing all day, and I worked on ranking what each customer sees.</p>
             </div>
           </li>
           <li>
-            <span class="row-name">Platform</span>
+            <span class="row-name">Reliability</span>
             <div>
-              <h3>Rewriting the order service</h3>
-              <p>I owned shared systems and internal tooling, and a ground-up rewrite of the order service, the pipeline all orders flow through. You do not get to pause commerce while you replace its heart.</p>
-              <p class="meta">Node.js, Kafka, Redis, PostgreSQL</p>
+              <h3>Keeping it running</h3>
+              <p>I wrote the gRPC library our services use to find each other on Kubernetes, built our database health checks, and lead root-cause work on incidents.</p>
             </div>
           </li>
           <li>
-            <span class="row-name">Data science</span>
+            <span class="row-name">AI</span>
             <div>
-              <h3>Recommendations</h3>
-              <p>I worked on ML-based recommendation systems: cutting storage, speeding up data access, and turning behaviour signals into suggestions people wanted.</p>
-              <p class="meta">Python, ML</p>
-            </div>
-          </li>
-          <li>
-            <span class="row-name">Operations<small>today</small></span>
-            <div>
-              <h3>Warehouse and delivery capacity</h3>
-              <p>I work on warehouse and logistics capacity: deciding what the network can promise, and when. I also build the atomic limits, in Redis and Lua, that keep checkout honest under festival load, and I built an LLM pipeline that turns messy cloud invoices into cost data you can query.</p>
-              <p class="meta">Go, Redis, Lua, PostgreSQL, Python</p>
+              <h3>AI for the engineering team</h3>
+              <p>An AI reviewer for pull requests that raises findings and follows up on the author's replies, and an LLM pipeline that turns cloud invoices into cost data.</p>
             </div>
           </li>
         </ol>
 
         <h3 class="sub-head">Before that</h3>
         <ul class="rows">
-          <li><span class="row-name">JetBrains Academy<small>2021, project author</small></span><span>I wrote two teaching projects for learners worldwide, the Graph Algorithm Visualizer and Hyper Collections: the idea, the stage-by-stage curriculum and the tests that grade each solution.</span></li>
+          <li><span class="row-name">JetBrains Academy<small>2021, project author</small></span><span>Two teaching projects for learners worldwide: the idea, the staged curriculum and the tests that grade each solution.</span></li>
           <li><span class="row-name">Manastik<small>2021, intern</small></span><span>Backend for a teleneurology platform: APIs, WebSocket servers, video streaming and a neurorehabilitation ML service.</span></li>
         </ul>
       </section>
@@ -231,9 +230,9 @@
       <section class="toolkit section" id="toolkit">
         <h2 class="section-title">Tools I work with</h2>
         <dl class="rows">
-          <div><dt class="row-name">Languages</dt><dd>TypeScript and Node.js, Go, Python, Java, Rust, C</dd></div>
+          <div><dt class="row-name">Languages</dt><dd>Go, TypeScript and Node.js, Python, Kotlin, Java, Rust, C</dd></div>
           <div><dt class="row-name">Datastores</dt><dd>PostgreSQL, Redis, MongoDB, DynamoDB</dd></div>
-          <div><dt class="row-name">Streams and infra</dt><dd>Kafka, Docker, AWS, microservices</dd></div>
+          <div><dt class="row-name">Streams and infra</dt><dd>Kafka, gRPC, Kubernetes, Docker, AWS</dd></div>
           <div><dt class="row-name">Practice</dt><dd>Distributed systems, caching, capacity planning, production debugging</dd></div>
           <div><dt class="row-name">AI</dt><dd>LLM agents, AI-assisted engineering, human-in-the-loop tooling</dd></div>
         </dl>
