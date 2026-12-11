@@ -67,6 +67,19 @@ body{margin:0}
 .stage-wrap{position:relative;margin-top:clamp(48px,7vh,64px)}
 .n-stage{position:absolute;right:72px;top:-50px;z-index:2;transition:opacity .5s,transform .5s}
 .n-stage.gone{opacity:0;transform:translateY(6px);pointer-events:none}
+/* Wide screens: the words on the left, the keyboard box on the right. Tablets and phones stay stacked. */
+@media (max-width:1099px),(max-height:599px){.h1-br2{display:none}}
+@media (min-width:1100px) and (min-height:600px){
+  .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:0 clamp(40px,4.5vw,72px);align-items:center}
+  .hero-top{container-type:inline-size;margin-top:50px}
+  .hero .h1{font-size:min(14.2cqi,11vh,104px)}
+  .hero-side{display:block}
+  .lead{font-size:clamp(16px,1.35vw,19px)}
+  .stage-wrap{margin-top:50px}
+  /* The terminal keeps to the space above the keyboard; older lines fade out at the top. */
+  .stage:not(.split) .kt{max-height:calc(42% - 28px);overflow:hidden;justify-content:flex-end}
+  .stage:not(.split) .kt.clip{-webkit-mask-image:linear-gradient(transparent,#000 30px);mask-image:linear-gradient(transparent,#000 30px)}
+}
 .stage{position:relative;height:clamp(420px,58vh,580px);border-radius:var(--r-lg);overflow:hidden;background:var(--panel);animation:grow 1.2s .2s cubic-bezier(.2,.8,.2,1) both}
 @keyframes grow{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
 .stage-foot{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;align-items:center;padding:18px 24px;color:rgba(255,255,255,.55);font-size:13px;pointer-events:none}

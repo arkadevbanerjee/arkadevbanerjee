@@ -185,7 +185,9 @@ export function keyboard(canvas, stage, still, onTap) {
     const dH = 5.4 / (wide ? (canvas.clientHeight < 450 ? 0.44 : 0.52) : 0.5) / (2 * t);
     const d = Math.max(dW, dH);
     const el = T.MathUtils.degToRad(wide ? 54 : 58);
-    target.set(0, 0, wide ? -1.9 : -2.1);
+    // The tall box beside the words on wide screens: the keyboard sits lower, under a longer terminal.
+    const tall = !wide && canvas.clientHeight > 500;
+    target.set(0, 0, wide ? -1.9 : tall ? -2.9 : -2.1);
     camera.position.set(0, target.y + Math.sin(el) * d, target.z + Math.cos(el) * d);
     camera.lookAt(target);
   });

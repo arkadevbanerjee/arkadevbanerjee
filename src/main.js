@@ -86,6 +86,8 @@ document.querySelectorAll('.cnt').forEach((el) => {
 
 // ---------- Hero: a terminal driven by the 3D keyboard ----------
 const stage = $('stage'), kt = $('kt');
+// Same test as the CSS: wide screens put the words left and the box right.
+const heroSplit = matchMedia('(min-width: 1100px) and (min-height: 600px)');
 if (touch) $('kbn').firstChild.textContent = 'go on, tap it and type ';
 const kb = { api: null };
 const CODE = { ' ': 'Space', '-': 'Minus', '=': 'Equal', '[': 'BracketLeft', ']': 'BracketRight', '\\': 'Backslash', ';': 'Semicolon', "'": 'Quote', ',': 'Comma', '.': 'Period', '/': 'Slash', '`': 'Backquote' };
@@ -95,7 +97,7 @@ const charOf = (code) => (code.startsWith('Key') ? code.slice(3).toLowerCase() :
 const SECTIONS = { numbers: 'numbers', projects: 'projects', work: 'work', about: 'about', tools: 'tools', words: 'words', contact: 'contact' };
 const lines = [];
 let input = '';
-const maxLines = () => (stage.classList.contains('split') ? 12 : innerWidth < 600 ? 3 : 4);
+const maxLines = () => (heroSplit.matches ? 5 : stage.classList.contains('split') ? 12 : innerWidth < 600 ? 3 : 4);
 const render = () => {
   kt.replaceChildren(...lines.slice(-maxLines()).map(([cls, text, prompt]) => {
     const d = document.createElement('div');
@@ -112,7 +114,7 @@ const render = () => {
   kt.append(p);
   // Short output sits at the top; long output keeps the newest lines in view and fades the oldest.
   kt.scrollTop = kt.scrollHeight;
-  kt.classList.toggle('clip', kt.scrollHeight > kt.clientHeight + 1);
+  kt.classList.toggle('clip', kt.scrollHeight > kt.clientHeight + 1 || kt.firstElementChild.offsetTop < 0);
 };
 const say = (text, cls = 'out') => lines.push([cls, text]);
 const go = (id) => { say('opening ' + id + '…'); setTimeout(() => $(id).scrollIntoView({ behavior: still ? 'auto' : 'smooth' }), 500); };
@@ -204,7 +206,7 @@ const placeBtns = () => {
   heroTop.classList.remove('cta-up');
   const end = heroTop.clientWidth, w = btns.offsetWidth, h = btns.offsetHeight;
   const room = end - (wWork.offsetLeft + wWork.offsetWidth) - 48;
-  if (innerWidth < 900 || wWork.offsetTop <= wThat.offsetTop || room < w) return;
+  if (heroSplit.matches || innerWidth < 900 || wWork.offsetTop <= wThat.offsetTop || room < w) return;
   heroTop.style.setProperty('--bx', end - w + 'px');
   heroTop.style.setProperty('--by', Math.round(wWork.offsetTop + wWork.offsetHeight * BTN_Y - h / 2) + 'px');
   heroTop.classList.add('cta-up');
@@ -216,10 +218,11 @@ const fitStage = () => {
   if (innerWidth === fitW) return;
   fitW = innerWidth;
   const top = stage.getBoundingClientRect().top + scrollY;
-  stage.style.height = Math.round(Math.min(580, Math.max(240, innerHeight - top - 16))) + 'px';
+  stage.style.height = Math.round(Math.min(heroSplit.matches ? 660 : 580, Math.max(240, innerHeight - top - 16))) + 'px';
 };
 fitStage(); document.fonts?.ready.then(() => { placeBtns(); fitW = 0; fitStage(); });
 addEventListener('resize', () => { placeBtns(); fitStage(); render(); });
+heroSplit.addEventListener('change', () => { placeBtns(); fitW = 0; fitStage(); render(); });
 stage.addEventListener('keydown', (e) => {
   if (e.key === 'Tab') return;
   if (e.metaKey || e.ctrlKey) { kb.api?.tap(e.code); return; }
