@@ -95,7 +95,7 @@ const charOf = (code) => (code.startsWith('Key') ? code.slice(3).toLowerCase() :
 const SECTIONS = { numbers: 'numbers', projects: 'projects', work: 'work', about: 'about', tools: 'tools', words: 'words', contact: 'contact' };
 const lines = [];
 let input = '';
-const maxLines = () => (stage.classList.contains('split') ? Math.max(4, Math.floor((stage.clientHeight - 150) / 26) - 1) : innerWidth < 600 ? 3 : 4);
+const maxLines = () => (stage.classList.contains('split') ? 12 : innerWidth < 600 ? 3 : 4);
 const render = () => {
   kt.replaceChildren(...lines.slice(-maxLines()).map(([cls, text, prompt]) => {
     const d = document.createElement('div');
@@ -169,6 +169,7 @@ const ghostRun = async () => {
 const takeOver = () => {
   if (!ghost) return;
   ghost = false; clearTimeout(gTimer);
+  $('kbn').classList.add('gone');
   lines.length = 0; input = '';
   say('your turn. type help and press return.', 'ok');
   render();
