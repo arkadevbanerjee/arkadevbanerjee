@@ -110,6 +110,9 @@ const render = () => {
   const c = document.createElement('i'); c.className = 'caret';
   p.append(b, input, c);
   kt.append(p);
+  // Short output sits at the top; long output keeps the newest lines in view and fades the oldest.
+  kt.scrollTop = kt.scrollHeight;
+  kt.classList.toggle('clip', kt.scrollHeight > kt.clientHeight + 1);
 };
 const say = (text, cls = 'out') => lines.push([cls, text]);
 const go = (id) => { say('opening ' + id + '…'); setTimeout(() => $(id).scrollIntoView({ behavior: still ? 'auto' : 'smooth' }), 500); };
@@ -193,6 +196,21 @@ kin.addEventListener('keydown', (e) => {
   run(input); input = ''; kin.value = ''; render();
 });
 // The box takes the space left on the first screen, so all of it shows.
+// Wide screens: the buttons move up into the empty space after "work.", on the same right edge as the box below.
+const heroTop = document.querySelector('.hero-top'), btns = heroTop.querySelector('.btns');
+const hw = heroTop.querySelectorAll('.h1 .w'), wThat = hw[3], wWork = hw[4];
+const BTN_Y = 0.55;
+const placeBtns = () => {
+  heroTop.classList.remove('cta-up');
+  const end = heroTop.clientWidth, w = btns.offsetWidth, h = btns.offsetHeight;
+  const room = end - (wWork.offsetLeft + wWork.offsetWidth) - 48;
+  if (innerWidth < 900 || wWork.offsetTop <= wThat.offsetTop || room < w) return;
+  heroTop.style.setProperty('--bx', end - w + 'px');
+  heroTop.style.setProperty('--by', Math.round(wWork.offsetTop + wWork.offsetHeight * BTN_Y - h / 2) + 'px');
+  heroTop.classList.add('cta-up');
+};
+placeBtns();
+new ResizeObserver(() => { placeBtns(); fitW = 0; fitStage(); }).observe(heroTop.querySelector('.h1'));
 let fitW = 0;
 const fitStage = () => {
   if (innerWidth === fitW) return;
@@ -200,8 +218,8 @@ const fitStage = () => {
   const top = stage.getBoundingClientRect().top + scrollY;
   stage.style.height = Math.round(Math.min(580, Math.max(240, innerHeight - top - 16))) + 'px';
 };
-fitStage(); document.fonts?.ready.then(() => { fitW = 0; fitStage(); });
-addEventListener('resize', () => { fitStage(); render(); });
+fitStage(); document.fonts?.ready.then(() => { placeBtns(); fitW = 0; fitStage(); });
+addEventListener('resize', () => { placeBtns(); fitStage(); render(); });
 stage.addEventListener('keydown', (e) => {
   if (e.key === 'Tab') return;
   if (e.metaKey || e.ctrlKey) { kb.api?.tap(e.code); return; }
