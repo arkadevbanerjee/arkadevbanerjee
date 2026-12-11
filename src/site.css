@@ -63,7 +63,7 @@ body{margin:0}
 .lead{font-size:19px;line-height:1.5;color:var(--ink-2);max-width:30em}
 .btns{display:flex;flex-wrap:wrap;gap:10px}
 .stage-wrap{position:relative;margin-top:56px}
-.n-stage{position:absolute;right:28px;top:-40px;z-index:2;transition:opacity .5s,transform .5s}
+.n-stage{position:absolute;right:72px;top:-50px;z-index:2;transition:opacity .5s,transform .5s}
 .n-stage.gone{opacity:0;transform:translateY(6px);pointer-events:none}
 .stage{position:relative;height:clamp(420px,58vh,580px);border-radius:var(--r-lg);overflow:hidden;background:var(--panel);animation:grow 1.2s .2s cubic-bezier(.2,.8,.2,1) both}
 @keyframes grow{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
@@ -186,7 +186,7 @@ body{margin:0}
   .card,.card.wide{width:84vw;min-height:430px}
   .tgrid{grid-template-columns:minmax(0,1fr)}
   .sec{padding-top:100px}
-  .n-stage{right:auto;left:8px}
+  .n-stage{right:auto;left:8px;top:-40px}
   .stage{height:440px}
   .big{font-size:56px}
   .big small{display:block;margin:8px 0 0}
