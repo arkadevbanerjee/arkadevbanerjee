@@ -86,7 +86,7 @@ document.querySelectorAll('.cnt').forEach((el) => {
 
 // ---------- Hero: a terminal driven by the 3D keyboard ----------
 const stage = $('stage'), kt = $('kt');
-if (touch) $('kbn').firstChild.textContent = 'go on, tap the keys ';
+if (touch) $('kbn').firstChild.textContent = 'go on, tap it and type ';
 const kb = { api: null };
 const CODE = { ' ': 'Space', '-': 'Minus', '=': 'Equal', '[': 'BracketLeft', ']': 'BracketRight', '\\': 'Backslash', ';': 'Semicolon', "'": 'Quote', ',': 'Comma', '.': 'Period', '/': 'Slash', '`': 'Backquote' };
 const codeOf = (ch) => (/[a-z]/i.test(ch) ? 'Key' + ch.toUpperCase() : /[0-9]/.test(ch) ? 'Digit' + ch : CODE[ch]);
@@ -176,7 +176,31 @@ const takeOver = () => {
 seen(stage, (on) => { stageOn = on; });
 render();
 if (ghost) setTimeout(ghostRun, 1200); else { say('click the keyboard and type help.', 'ok'); render(); }
-stage.addEventListener('pointerdown', () => { takeOver(); stage.focus({ preventScroll: true }); });
+// On touch screens a see-through text field covers the box, so a tap opens the phone keyboard.
+const kin = $('ktin');
+stage.addEventListener('pointerdown', (e) => { takeOver(); if (e.target !== kin) stage.focus({ preventScroll: true }); });
+kin.addEventListener('focus', takeOver);
+kin.addEventListener('input', () => {
+  const v = kin.value.slice(0, 42);
+  if (v.startsWith(input)) for (const ch of v.slice(input.length)) { const c = codeOf(ch); if (c) kb.api?.tap(c); }
+  input = v; render();
+});
+kin.addEventListener('keydown', (e) => {
+  e.stopPropagation();
+  if (e.key !== 'Enter') return;
+  e.preventDefault(); kb.api?.tap('Enter');
+  run(input); input = ''; kin.value = ''; render();
+});
+// The box takes the space left on the first screen, so all of it shows.
+let fitW = 0;
+const fitStage = () => {
+  if (innerWidth === fitW) return;
+  fitW = innerWidth;
+  const top = stage.getBoundingClientRect().top + scrollY;
+  stage.style.height = Math.round(Math.min(580, Math.max(300, innerHeight - top - 20))) + 'px';
+};
+fitStage(); document.fonts?.ready.then(() => { fitW = 0; fitStage(); });
+addEventListener('resize', fitStage);
 stage.addEventListener('keydown', (e) => {
   if (e.key === 'Tab') return;
   if (e.metaKey || e.ctrlKey) { kb.api?.tap(e.code); return; }
@@ -306,13 +330,17 @@ document.fonts?.ready.then(placePill);
 addEventListener('resize', placePill);
 tgrid.querySelectorAll('li').forEach((li, i) => { li.style.viewTransitionName = 't' + i; });
 tgrid.querySelectorAll('.tg').forEach((g, i) => { g.style.viewTransitionName = 'g' + i; });
-seg.addEventListener('click', (e) => {
-  const b = e.target.closest('button');
-  if (!b || b.classList.contains('on')) return;
+const pickTools = (b, animate) => {
   seg.querySelectorAll('button').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
   placePill();
   const apply = () => tgrid.classList.toggle('fm', b.dataset.f === 'm');
-  if (document.startViewTransition && !still) document.startViewTransition(apply); else apply();
+  if (animate && document.startViewTransition && !still) document.startViewTransition(apply); else apply();
+};
+// Small screens open on the short list.
+if (matchMedia('(max-width: 900px)').matches) pickTools(seg.querySelector('[data-f="m"]'), false);
+seg.addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (b && !b.classList.contains('on')) pickTools(b, true);
 });
 
 // ---------- Quotes: a light follows the cursor, the card tilts, words appear ----------
@@ -339,7 +367,7 @@ const placeTop = () => {
   const max = document.documentElement.scrollHeight - innerHeight;
   const p = max > 0 ? scrollY / max : 0;
   topr.style.strokeDashoffset = String(150.8 * (1 - p));
-  totop.classList.toggle('show', scrollY > innerHeight * 0.8 && (innerWidth > 600 || topUp || max - scrollY < 80));
+  totop.classList.toggle('show', scrollY > innerHeight * 0.8 && (innerWidth >= 1440 || topUp || max - scrollY < 80));
 };
 addEventListener('scroll', () => { if (!topQueued) { topQueued = true; requestAnimationFrame(placeTop); } }, { passive: true });
 placeTop();

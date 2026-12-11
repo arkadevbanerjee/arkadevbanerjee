@@ -15,6 +15,9 @@ function watch(canvas, renderer, camera, onSize) {
     camera.updateProjectionMatrix();
   };
   size();
+  // If the browser drops the 3D drawing, hide the canvas so the dark panel shows, not a blank box.
+  canvas.addEventListener('webglcontextlost', () => { canvas.style.visibility = 'hidden'; });
+  canvas.addEventListener('webglcontextrestored', () => { canvas.style.visibility = ''; });
   new ResizeObserver(size).observe(canvas);
   new IntersectionObserver((es) => { state.visible = es[0].isIntersecting; }).observe(canvas);
   return state;
@@ -164,7 +167,8 @@ export function keyboard(canvas, stage, still, onTap) {
     const a = camera.aspect, t = Math.tan(T.MathUtils.degToRad(camera.fov / 2));
     const wide = a > 1.25;
     const dW = (KW + 0.8) / (wide ? 0.68 : 0.94) / (2 * t * a);
-    const dH = 5.4 / (wide ? 0.66 : 0.5) / (2 * t);
+    // A short panel gives the keyboard a smaller share, so it clears the terminal and the bottom edge.
+    const dH = 5.4 / (wide ? (canvas.clientHeight < 450 ? 0.48 : 0.66) : 0.5) / (2 * t);
     const d = Math.max(dW, dH);
     const el = T.MathUtils.degToRad(wide ? 54 : 58);
     target.set(0, 0, wide ? -1.3 : -2.1);
