@@ -95,7 +95,7 @@ const charOf = (code) => (code.startsWith('Key') ? code.slice(3).toLowerCase() :
 const SECTIONS = { numbers: 'numbers', projects: 'projects', work: 'work', about: 'about', tools: 'tools', words: 'words', contact: 'contact' };
 const lines = [];
 let input = '';
-const maxLines = () => (innerWidth < 600 ? 3 : 4);
+const maxLines = () => (stage.classList.contains('split') ? Math.max(4, Math.floor((stage.clientHeight - 150) / 26) - 1) : innerWidth < 600 ? 3 : 4);
 const render = () => {
   kt.replaceChildren(...lines.slice(-maxLines()).map(([cls, text, prompt]) => {
     const d = document.createElement('div');
@@ -200,7 +200,7 @@ const fitStage = () => {
   stage.style.height = Math.round(Math.min(580, Math.max(300, innerHeight - top - 20))) + 'px';
 };
 fitStage(); document.fonts?.ready.then(() => { fitW = 0; fitStage(); });
-addEventListener('resize', fitStage);
+addEventListener('resize', () => { fitStage(); render(); });
 stage.addEventListener('keydown', (e) => {
   if (e.key === 'Tab') return;
   if (e.metaKey || e.ctrlKey) { kb.api?.tap(e.code); return; }
