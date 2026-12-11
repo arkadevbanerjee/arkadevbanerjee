@@ -362,20 +362,6 @@ seg.addEventListener('click', (e) => {
   if (b && !b.classList.contains('on')) pickTools(b, true);
 });
 
-// ---------- Quotes: a light follows the cursor, the card tilts, words appear ----------
-document.querySelectorAll('.q').forEach((q) => {
-  const bq = q.querySelector('blockquote');
-  const ws = bq.textContent.trim().split(/\s+/);
-  bq.replaceChildren(...ws.flatMap((w, i) => { const s = document.createElement('span'); s.textContent = w; s.style.setProperty('--d', i * 35 + 'ms'); return i < ws.length - 1 ? [s, ' '] : [s]; }));
-  const io = seen(q, (on) => { if (on) { q.classList.add('in'); io.disconnect(); } }, { threshold: 0.4 });
-  if (touch || still) return;
-  q.addEventListener('pointermove', (e) => {
-    const b = q.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height;
-    q.style.setProperty('--mx', x * 100 + '%'); q.style.setProperty('--my', y * 100 + '%');
-    q.style.setProperty('--ry', (x - 0.5) * 6 + 'deg'); q.style.setProperty('--rx', (0.5 - y) * 6 + 'deg');
-  });
-  q.addEventListener('pointerleave', () => { q.style.setProperty('--rx', '0deg'); q.style.setProperty('--ry', '0deg'); });
-});
 
 // ---------- Back to top, with a ring that fills as you read ----------
 const totop = $('totop'), topr = $('topr');
