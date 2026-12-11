@@ -198,7 +198,7 @@ const fitStage = () => {
   if (innerWidth === fitW) return;
   fitW = innerWidth;
   const top = stage.getBoundingClientRect().top + scrollY;
-  stage.style.height = Math.round(Math.min(580, Math.max(300, innerHeight - top - 20))) + 'px';
+  stage.style.height = Math.round(Math.min(580, Math.max(240, innerHeight - top - 16))) + 'px';
 };
 fitStage(); document.fonts?.ready.then(() => { fitW = 0; fitStage(); });
 addEventListener('resize', () => { fitStage(); render(); });
