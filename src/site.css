@@ -239,14 +239,32 @@ body{margin:0}
 .film .tfit:not(.all) .tg li:not(.m){opacity:0;transform:scale(.9)}
 .film .tfit:not(.all) .tg:not(:has(li.m)) h3{opacity:.35}
 .film .tfit .tg li.m:not(.on){opacity:0;transform:translateY(10px) scale(.94)}
-.sheet{width:min(1100px,calc(100vw - 32px));max-height:min(860px,calc(100vh - 32px));border:0;border-radius:28px;padding:0;background:var(--bg);color:var(--ink);box-shadow:0 40px 120px rgba(0,0,0,.35)}
+.sheet{width:min(1100px,calc(100vw - 32px));max-height:min(860px,calc(100vh - 32px));max-height:min(860px,calc(100dvh - 32px));overscroll-behavior:contain;border:0;border-radius:28px;padding:0;background:var(--bg);color:var(--ink);box-shadow:0 40px 120px rgba(0,0,0,.35)}
 .sheet::backdrop{background:rgba(5,6,8,.55)}
+/* While the list is open the page behind stays still, so the film does not move under it. */
+:root:has(.sheet[open]){overflow:hidden}
+.sheet[open]{animation:sheet-in .36s cubic-bezier(.2,.8,.2,1)}
+.sheet[open]::backdrop{animation:sheet-fade .3s ease-out}
+@keyframes sheet-in{from{opacity:0;transform:translateY(24px)}}
+@keyframes sheet-fade{from{opacity:0}}
 .sheet-hd{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:20px 24px;background:var(--bg);border-bottom:1px solid var(--line)}
 .sheet-hd h2{font-size:22px;font-weight:600;letter-spacing:-.02em}
 .sheet .x{width:44px;height:44px;border-radius:50%;background:var(--chip);display:grid;place-items:center}
 .sheet-b{padding:24px}
 .sheet .tgrid{transform:none!important}
-.sheet .tg li{opacity:1!important;transform:none!important}
+.sheet .tg li{opacity:1!important;transform:none!important;white-space:nowrap}
+/* Phones: the list rises from the bottom as one column, so every name fits on one line. */
+@media (max-width:600px){
+  .sheet{width:100%;max-width:100%;max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);margin:auto 0 0;border-radius:24px 24px 0 0;box-shadow:0 -20px 60px rgba(0,0,0,.3)}
+  .sheet[open]{animation-name:sheet-up;animation-duration:.42s}
+  @keyframes sheet-up{from{transform:translateY(100%)}}
+  .sheet-hd{padding:12px 12px 12px 20px}
+  .sheet-hd h2{font-size:20px}
+  .sheet-b{padding:20px 20px calc(32px + env(safe-area-inset-bottom))}
+  .sheet .tgrid{grid-template-columns:minmax(0,1fr);gap:26px}
+  .sheet .tg li{height:34px;padding:0 13px;font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){.sheet[open],.sheet[open]::backdrop{animation:none}}
 
 /* me */
 .ph{position:absolute;inset:0;background:linear-gradient(90deg,#1B2450 0%,#132043 45%,#0C2232 100%);color:#fff;overflow:hidden}
