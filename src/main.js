@@ -1,5 +1,3 @@
-import './site.css';
-
 const root = document.documentElement;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const film = root.classList.contains('film');
@@ -129,13 +127,39 @@ if (byId.why) byId.why.hook = (x) => { const n = Math.round(clamp((x + 0.55) / 0
 // Path: the line draws as the story moves on.
 const tlfill = $('tlfill');
 // How I work: the rule for the current beat lights up in the rulebook.
-const book = $('book'), rules = [...book.querySelectorAll('li')];
-if (byId.how) byId.how.hook = (x) => { const k = clamp(Math.floor(x + 0.3), 0, 5); book.classList.toggle('focus', k > 0); rules.forEach((r) => r.classList.toggle('hot', +r.dataset.r === k)); };
+const book = $('book'), rules = [...book.querySelectorAll('li')], ol = book.querySelector('ol');
+let hotK = -1;
+if (byId.how) byId.how.hook = (x) => {
+  const k = clamp(Math.floor(x + 0.3), 0, 5);
+  if (k === hotK) return;
+  hotK = k;
+  book.classList.toggle('focus', k > 0);
+  rules.forEach((r) => r.classList.toggle('hot', +r.dataset.r === k));
+  // On a short screen the rulebook shows a window of its list, so it scrolls to the lit rule.
+  const hot = rules.find((r) => +r.dataset.r === k) || rules[0];
+  ol.classList.toggle('fade', ol.scrollHeight > ol.clientHeight + 1);
+  if (ol.scrollHeight > ol.clientHeight + 1) ol.scrollTo({ top: Math.max(0, hot.offsetTop - ol.offsetTop - (ol.clientHeight - hot.offsetHeight) / 2), behavior: still ? 'auto' : 'smooth' });
+};
 if (byId.path) byId.path.hook = (x) => { tlfill.style.setProperty('--f', clamp((x + 0.4) / 3.9).toFixed(3)); };
 
 // AI: the eval head rewinds to the bug.
 const git = $('git');
-if (byId.ai) byId.ai.hook = (x) => { git.classList.toggle('rw', x >= 4.98); };
+// On a short screen a pane shows the newest lines, like a real terminal.
+const feeds = [...document.querySelectorAll('#ai .lines, #ai .git-msg')];
+let feedK = -99;
+if (byId.ai) byId.ai.hook = (x) => {
+  git.classList.toggle('rw', x >= 4.98);
+  const k = Math.floor(x * 20);
+  if (k === feedK) return;
+  feedK = k;
+  feeds.forEach((f) => {
+    if (f.scrollHeight <= f.clientHeight + 1) return;
+    const on = [...f.children].filter((c) => c.classList.contains('on')).pop();
+    const top = on ? Math.max(0, on.offsetTop - f.offsetTop + on.offsetHeight - f.clientHeight) : 0;
+    f.classList.toggle('fade', top > 0);
+    f.scrollTo({ top, behavior: still ? 'auto' : 'smooth' });
+  });
+};
 
 // Starling: the card opens to the full screen, and the fleet changes shape with each beat.
 const sky = $('sky');
@@ -169,11 +193,24 @@ byId.tools?.steps.push(...most.map((e) => ({ e, at: +e.dataset.at, on: null })))
 [...tgrid.querySelectorAll('li:not(.m)')].forEach((li, i) => li.style.setProperty('--d', (i * 0.006).toFixed(3) + 's'));
 if (byId.tools) byId.tools.hook = (x) => { tfit.classList.toggle('all', x >= 0.82); };
 const fitTools = () => {
-  tgrid.style.transform = '';
-  const avail = tfit.clientHeight, need = tgrid.scrollHeight, wa = tfit.clientWidth;
-  const s = Math.min(1, avail / need);
-  if (s < 1) { tgrid.style.width = (wa / s) + 'px'; const s2 = Math.min(s, avail / tgrid.scrollHeight); tgrid.style.transform = 'scale(' + s2.toFixed(3) + ')'; }
-  else tgrid.style.width = '';
+  // Fit the grid into its box: widen it so it wraps less, then scale it down.
+  const fit = () => {
+    tgrid.style.transform = ''; tgrid.style.width = '';
+    const avail = tfit.clientHeight, wa = tfit.clientWidth;
+    if (tgrid.scrollHeight <= avail) return 1;
+    // The largest scale at which the grid, widened to fill the width once scaled, still fits the height.
+    let lo = 0.3, hi = 1;
+    for (let i = 0; i < 7; i++) { const k = (lo + hi) / 2; tgrid.style.width = (wa / k) + 'px'; if (tgrid.scrollHeight * k <= avail) lo = k; else hi = k; }
+    tgrid.style.width = (wa / lo) + 'px';
+    return lo;
+  };
+  // All tools at once only while their names stay readable. Else the most-used only, then as one flowing list.
+  const cramped = () => parseFloat(getComputedStyle(most[0]).fontSize) * fit() < 10.5 || most.some((li) => li.offsetWidth > li.parentElement.clientWidth + 1);
+  tfit.classList.remove('lite', 'flow');
+  if (cramped()) tfit.classList.add('lite');
+  if (cramped()) tfit.classList.add('flow');
+  const s = fit();
+  tgrid.style.transform = s < 1 ? 'scale(' + s.toFixed(3) + ')' : '';
 };
 const sheet = $('sheet');
 $('allbtn').addEventListener('click', () => { const g = tgrid.cloneNode(true); g.removeAttribute('id'); g.style.cssText = ''; $('sheetb').replaceChildren(g); sheet.showModal(); });
@@ -328,7 +365,7 @@ const lazy = (el, fn) => {
     import('./scenes.js').then(fn).catch((e) => console.warn('3D unavailable', e));
   }, { rootMargin: '400px' });
 };
-lazy($('gl'), (m) => { kb.api = m.keyboard($('gl'), stage, still, (code) => { takeOver(); stage.focus({ preventScroll: true }); keyAction(code, ''); }); });
+lazy($('gl'), (m) => { kb.api = m.keyboard($('gl'), stage, still, (code) => { takeOver(); stage.focus({ preventScroll: true }); keyAction(code, ''); }); requestAnimationFrame(() => stage.classList.add('ready')); });
 lazy($('gl2'), (m) => { stars = m.starling($('gl2'), still, film); kick(); });
 
 // ---------- Start ----------
