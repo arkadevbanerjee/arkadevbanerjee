@@ -2,37 +2,19 @@ import './site.css';
 
 const root = document.documentElement;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const film = root.classList.contains('film');
 const touch = matchMedia('(hover: none)').matches;
 const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const seen = (el, fn, opts) => { const io = new IntersectionObserver((es) => es.forEach((e) => fn(e.isIntersecting, e)), opts); io.observe(el); return io; };
-
-// Tab title types itself once, and says hello when you come back.
-const title = document.title;
-if (!still) {
-  let i = 0;
-  const typeTitle = () => { i++; document.title = title.slice(0, i) + (i < title.length ? ' ▍' : ''); if (i < title.length) setTimeout(typeTitle, 45); };
-  document.title = '▍';
-  setTimeout(typeTitle, 400);
-}
-document.addEventListener('visibilitychange', () => { document.title = document.hidden ? 'psst, the keyboard is waiting' : title; });
-
-// Header turns solid once the page scrolls.
-const hd = $('hd');
-const onScroll = () => hd.classList.toggle('on', scrollY > 8);
-addEventListener('scroll', onScroll, { passive: true });
-onScroll();
 
 // Light and dark, remembered, with a circle that grows from the switch.
 const tgl = $('tgl');
 tgl.addEventListener('click', () => {
   const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-  const apply = () => {
-    root.dataset.theme = next;
-    try { localStorage.setItem('theme', next); } catch (e) { /* private mode */ }
-  };
+  const apply = () => { root.dataset.theme = next; try { localStorage.setItem('theme', next); } catch (e) { /* private mode */ } };
   if (!document.startViewTransition || still) return apply();
-  const r = tgl.getBoundingClientRect();
-  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const r = tgl.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
   const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
   document.startViewTransition(apply).ready.then(() => {
     root.animate({ clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + R + 'px at ' + x + 'px ' + y + 'px)'] },
@@ -40,53 +22,190 @@ tgl.addEventListener('click', () => {
   });
 });
 
-// Phone menu.
-const ov = $('ov');
-const setMenu = (open) => { ov.classList.toggle('open', open); root.classList.toggle('menu-open', open); root.style.overflow = open ? 'hidden' : ''; };
-$('mnu').addEventListener('click', () => setMenu(true));
-$('ovx').addEventListener('click', () => setMenu(false));
-ov.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
-addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+// The statement is split into words so it can light up as you scroll.
+const stmt = $('stmt');
+const words = stmt.textContent.trim().split(/\s+/);
+stmt.replaceChildren(...words.flatMap((w, i) => { const s = document.createElement('span'); s.className = 'sw'; s.textContent = w; return i < words.length - 1 ? [s, ' '] : [s]; }));
+const sws = [...stmt.querySelectorAll('.sw')];
+if (!film) sws.forEach((s) => s.classList.add('lit'));
 
-// Buttons lean toward the cursor.
-if (!touch && !still) {
-  document.querySelectorAll('.mag').forEach((el) => {
-    el.addEventListener('mousemove', (e) => {
-      const b = el.getBoundingClientRect();
-      el.style.transition = 'background-color .4s,color .4s';
-      el.style.transform = 'translate(' + (e.clientX - b.left - b.width / 2) * 0.22 + 'px,' + (e.clientY - b.top - b.height / 2) * 0.32 + 'px)';
-    });
-    el.addEventListener('mouseleave', () => {
-      el.style.transition = 'transform .7s cubic-bezier(.2,.8,.2,1),background-color .4s,color .4s';
-      el.style.transform = '';
-    });
-  });
-}
-
-// Numbers carousel.
-const car = $('car');
-$('prev').addEventListener('click', () => car.scrollBy({ left: -380, behavior: 'smooth' }));
-$('next').addEventListener('click', () => car.scrollBy({ left: 380, behavior: 'smooth' }));
-
-// Numbers count up once, when they come into view.
-document.querySelectorAll('.cnt').forEach((el) => {
-  const io = seen(el, (on) => {
-    if (!on) return;
-    io.disconnect();
-    if (still) return;
-    const to = +el.dataset.to, dec = +(el.dataset.dec || 0), t0 = performance.now();
-    const step = (now) => {
-      const p = Math.min(1, (now - t0) / 1500), v = to * (1 - Math.pow(1 - p, 3));
-      el.textContent = dec ? v.toFixed(dec) : Math.round(v).toLocaleString('en-US');
-      if (p < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }, { threshold: 0.6 });
+// ---------- The film engine ----------
+// Each scene has beats. x is how far you are into the scene, in beats: 0 is the first beat, n the end.
+// Elements with data-in/data-out fade and rise in and out with x. Elements with data-at get .on once x passes it.
+const scenes = [...document.querySelectorAll('.scene')].map((el, i, all) => {
+  const n = +el.dataset.beats || 0;
+  return {
+    el, n, i, last: i === all.length - 1, frame: el.querySelector('.frame') || el, title: el.dataset.title,
+    step: (+el.dataset.step || 80) / 100,
+    items: [...el.querySelectorAll('[data-in]')].map((e) => {
+      const a = +e.dataset.in, o = e.dataset.out;
+      return { e, a, b: o === 'end' ? Infinity : o != null ? +o : a + 1, op: -1 };
+    }),
+    steps: [...el.querySelectorAll('[data-at]')].map((e) => ({ e, at: +e.dataset.at, on: null })),
+    top: 0, H: 1, sp: 1, x: -9, xs: -9, c: 0, a: 1, live: false, hook: null, dark: () => el.classList.contains('dark'),
+  };
 });
+const byId = Object.fromEntries(scenes.map((s) => [s.el.id, s]));
+const fadeIn = (x, a) => (a === 0 ? clamp((x + 0.7) / 0.6) : clamp((x - (a - 0.2)) / 0.2));
+const fadeOut = (x, b) => (b === Infinity ? 1 : 1 - clamp((x - (b - 0.42)) / 0.2));
+let H = innerHeight;
+const measure = () => {
+  H = scenes[0].frame.offsetHeight || innerHeight;
+  scenes.forEach((s) => { s.top = s.el.offsetTop; s.H = H; s.sp = s.step * H; });
+};
+const paintScene = (s) => {
+  const x = s.xs;
+  for (const it of s.items) {
+    const fi = fadeIn(x, it.a), fo = fadeOut(x, it.b), op = fi * fo;
+    if (Math.abs(op - it.op) < 0.002 && op !== 0 && op !== 1) continue;
+    if (op === it.op) continue;
+    it.op = op;
+    it.e.style.opacity = op.toFixed(3);
+    it.e.style.transform = op === 1 ? '' : 'translate3d(0,' + ((1 - fi) * 34 - (1 - fo) * 22).toFixed(1) + 'px,0)';
+    it.e.style.filter = op > 0.98 || op === 0 ? '' : 'blur(' + ((1 - op) * 8).toFixed(1) + 'px)';
+    it.e.style.visibility = op === 0 ? 'hidden' : 'visible';
+  }
+  for (const st of s.steps) { const on = x >= st.at; if (on !== st.on) { st.on = on; st.e.classList.toggle('on', on); } }
+  s.frame.style.setProperty('--c', s.c.toFixed(3));
+  s.frame.style.setProperty('--a', s.a.toFixed(3));
+  if (s.hook) s.hook(x, s);
+};
 
-// ---------- Hero: a terminal driven by the 3D keyboard ----------
+const hd = $('hd'), rail = $('rail'), railT = $('railt'), railS = $('rails');
+const chapters = scenes.filter((s) => s.title && !s.last);
+const segs = chapters.map((s) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.setAttribute('aria-label', 'Go to ' + s.title);
+  b.append(document.createElement('i'));
+  b.addEventListener('click', () => go(s.el.id));
+  railS.append(b);
+  return b;
+});
+const go = (id) => {
+  const s = byId[id];
+  if (!s) return;
+  scrollTo({ top: s.top + (s.n ? 0 : 0), behavior: still ? 'auto' : 'smooth' });
+};
+
+let last = performance.now(), raf = 0, settling = 0;
+const tick = (now) => {
+  raf = 0;
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const y = scrollY, k = 1 - Math.exp(-dt * 14);
+  let moving = false, cur = scenes[0];
+  for (const s of scenes) {
+    const live = y > s.top - H * 1.05 && y < s.top + s.n * s.sp + H * 1.05;
+    if (s.top - y <= 40) cur = s;
+    if (!live) {
+      if (s.live) { s.live = false; s.xs = s.x = clamp((y - s.top) / s.sp, -2, s.n + 2); s.c = s.last ? 0 : clamp((y - s.top - s.n * s.sp) / H); s.a = clamp(1 - (s.top - y) / H); paintScene(s); }
+      continue;
+    }
+    s.live = true;
+    s.x = (y - s.top) / s.sp;
+    s.xs += (s.x - s.xs) * (Math.abs(s.x - s.xs) > 6 ? 1 : k);
+    if (Math.abs(s.x - s.xs) < 0.0015) s.xs = s.x; else moving = true;
+    s.c = s.last ? 0 : clamp((y - s.top - s.n * s.sp) / H);
+    s.a = clamp(1 - (s.top - y) / H);
+    paintScene(s);
+  }
+  // Header and rail turn light over dark scenes.
+  const dark = cur.dark();
+  hd.classList.toggle('on-dark', dark);
+  rail.classList.toggle('on-dark', dark);
+  rail.classList.toggle('gone', cur.last && y > cur.top - H * 0.5);
+  railT.textContent = y < 40 ? 'Scroll to begin' : cur.title || '';
+  chapters.forEach((s, j) => {
+    const p = clamp((y - s.top + H) / (s.n * s.sp + H));
+    segs[j].style.setProperty('--p', p.toFixed(3));
+    segs[j].style.color = s === cur ? 'currentColor' : '';
+  });
+  if (moving || settling-- > 0) raf = requestAnimationFrame(tick);
+};
+const kick = () => { if (!film) return; settling = 2; if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+
+// ---------- Scene hooks ----------
+// Why: the sentence lights word by word through its beat.
+if (byId.why) byId.why.hook = (x) => { const n = Math.round(clamp((x + 0.55) / 0.95) * sws.length); sws.forEach((s, i) => s.classList.toggle('lit', i < n)); };
+
+// Backend: the drawing on the right follows the beat.
+const bviz = $('bviz');
+let backViz = null;
+const VIZ_OF = [0, 0, 1, 2, 3, 4, 5];
+if (byId.backend) byId.backend.hook = (x) => { backViz?.set(VIZ_OF[clamp(Math.floor(x + 0.32), 0, 6)]); };
+if (!film) byId.backend.items.forEach((it, i) => seen(it.e, (on) => { if (on) backViz?.set(VIZ_OF[it.a] ?? 0); }, { rootMargin: '-40% 0px -40% 0px' }));
+seen(bviz, (on) => { if (on && !backViz) import('./workviz.js').then((m) => { backViz = m.workViz(bviz, still, { vw: 400, vh: 290 }); kick(); }); }, { rootMargin: '400px' });
+
+// Path: the line draws as the story moves on.
+const tlfill = $('tlfill');
+if (byId.path) byId.path.hook = (x) => { tlfill.style.setProperty('--f', clamp((x + 0.4) / 2.9).toFixed(3)); };
+
+// AI: the eval head rewinds to the bug.
+const git = $('git');
+if (byId.ai) byId.ai.hook = (x) => { git.classList.toggle('rw', x >= 4.98); };
+
+// Starling: the card opens to the full screen, and the fleet changes shape with each beat.
+const sky = $('sky');
+let stars = null;
+if (byId.starling) byId.starling.dark = () => byId.starling.xs > 0.7;
+const skyClip = (x, s) => {
+  const W = innerWidth, Hh = s.H, e = 1 - Math.pow(1 - clamp((x - 0.35) / 0.55), 3);
+  const narrow = W < 900;
+  const cw = Math.min(1100, W - (narrow ? 32 : 2 * Math.min(96, W * 0.06))), ch = Math.min(Hh * (narrow ? 0.42 : 0.5), cw * 0.62);
+  const t0 = Hh * (narrow ? 0.44 : 0.4), l0 = (W - cw) / 2, b0 = Math.max(0, Hh - t0 - ch);
+  const r = 28 * (1 - e);
+  sky.style.clipPath = 'inset(' + (t0 * (1 - e)).toFixed(1) + 'px ' + (l0 * (1 - e)).toFixed(1) + 'px ' + (b0 * (1 - e)).toFixed(1) + 'px ' + (l0 * (1 - e)).toFixed(1) + 'px round ' + r.toFixed(1) + 'px)';
+};
+if (byId.starling) byId.starling.hook = (x, s) => { if (film) skyClip(x, s); stars?.setX(x); };
+
+// Proof: the count and the weekly bars fill as the beat plays.
+const cnt = $('cnt'), bars = [...$('wk').querySelectorAll('i')];
+if (byId.proof) byId.proof.hook = (x) => {
+  const u = clamp((x + 0.6) / 0.75), e = 1 - Math.pow(1 - u, 3);
+  cnt.textContent = Math.round(6979 * e).toLocaleString('en-US');
+  bars.forEach((b, i) => { b.style.transform = 'scaleY(' + clamp((u * 1.25 - (i / bars.length) * 0.8) / 0.45).toFixed(3) + ')'; });
+};
+
+// Tools: the most-used ones arrive one by one, then the rest fill in.
+const tfit = $('tfit'), tgrid = $('tgrid');
+const most = [...tgrid.querySelectorAll('li.m')];
+most.forEach((li, i) => { li.dataset.at = (-0.55 + i * 0.03).toFixed(3); });
+byId.tools?.steps.push(...most.map((e) => ({ e, at: +e.dataset.at, on: null })));
+[...tgrid.querySelectorAll('li:not(.m)')].forEach((li, i) => li.style.setProperty('--d', (i * 0.006).toFixed(3) + 's'));
+if (byId.tools) byId.tools.hook = (x) => { tfit.classList.toggle('all', x >= 0.82); };
+const fitTools = () => {
+  tgrid.style.transform = '';
+  const avail = tfit.clientHeight, need = tgrid.scrollHeight, wa = tfit.clientWidth;
+  const s = Math.min(1, avail / need);
+  if (s < 1) { tgrid.style.width = (wa / s) + 'px'; const s2 = Math.min(s, avail / tgrid.scrollHeight); tgrid.style.transform = 'scale(' + s2.toFixed(3) + ')'; }
+  else tgrid.style.width = '';
+};
+const sheet = $('sheet');
+$('allbtn').addEventListener('click', () => { const g = tgrid.cloneNode(true); g.removeAttribute('id'); g.style.cssText = ''; $('sheetb').replaceChildren(g); sheet.showModal(); });
+$('sheetx').addEventListener('click', () => sheet.close());
+sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });
+
+// Me: the portrait drifts and the words run with your scroll.
+const mq = $('mq'), ph = $('ph');
+let mx = 0, half = 0;
+if (byId.me) byId.me.hook = (x, s) => {
+  if (!half) half = mq.scrollWidth / 2;
+  mx = -((scrollY * 0.45) % half);
+  mq.style.transform = 'translate3d(' + mx.toFixed(1) + 'px,0,0)';
+  ph.style.setProperty('--py', (clamp(x + 1, 0, 2.2) * -2).toFixed(2));
+};
+const clock = $('clock');
+const fmt = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });
+const tickClock = () => { clock.textContent = fmt.format(new Date()) + ' IST'; };
+tickClock(); setInterval(tickClock, 15000);
+
+// Talk: the line under "Let's talk" draws as the sheet arrives.
+const ft = $('contact');
+const sig = ft.querySelector('.sig');
+const talk = scenes[scenes.length - 1];
+talk.hook = () => { sig.style.setProperty('--u', clamp((scrollY - (talk.top - H * 0.6)) / (H * 0.55)).toFixed(3)); };
+
+// ---------- Hello: a terminal driven by the 3D keyboard ----------
 const stage = $('stage'), kt = $('kt');
-// Same test as the CSS: wide screens put the words left and the box right.
 const heroSplit = matchMedia('(min-width: 1100px) and (min-height: 600px)');
 if (touch) $('kbn').firstChild.textContent = 'go on, tap it and type ';
 const kb = { api: null };
@@ -94,7 +213,7 @@ const CODE = { ' ': 'Space', '-': 'Minus', '=': 'Equal', '[': 'BracketLeft', ']'
 const codeOf = (ch) => (/[a-z]/i.test(ch) ? 'Key' + ch.toUpperCase() : /[0-9]/.test(ch) ? 'Digit' + ch : CODE[ch]);
 const CHAR = Object.fromEntries(Object.entries(CODE).map(([k, v]) => [v, k]));
 const charOf = (code) => (code.startsWith('Key') ? code.slice(3).toLowerCase() : code.startsWith('Digit') ? code.slice(5) : CHAR[code]);
-const SECTIONS = { numbers: 'numbers', projects: 'projects', work: 'work', about: 'about', tools: 'tools', words: 'words', contact: 'contact' };
+const SECTIONS = { why: 'why', backend: 'backend', work: 'backend', path: 'path', ai: 'ai', agents: 'ai', projects: 'starling', starling: 'starling', proof: 'proof', tools: 'tools', about: 'me', me: 'me', contact: 'contact' };
 const lines = [];
 let input = '';
 const maxLines = () => (heroSplit.matches ? 5 : stage.classList.contains('split') ? 12 : innerWidth < 600 ? 3 : 4);
@@ -112,41 +231,39 @@ const render = () => {
   const c = document.createElement('i'); c.className = 'caret';
   p.append(b, input, c);
   kt.append(p);
-  // Short output sits at the top; long output keeps the newest lines in view and fades the oldest.
   kt.scrollTop = kt.scrollHeight;
   kt.classList.toggle('clip', kt.scrollHeight > kt.clientHeight + 1 || kt.firstElementChild.offsetTop < 0);
 };
 const say = (text, cls = 'out') => lines.push([cls, text]);
-const go = (id) => { say('opening ' + id + '…'); setTimeout(() => $(id).scrollIntoView({ behavior: still ? 'auto' : 'smooth' }), 500); };
+const jump = (id) => { say('opening ' + id + '…'); setTimeout(() => go(SECTIONS[id]), 500); };
 const run = (raw) => {
   const cmd = raw.trim().toLowerCase();
   lines.push(['', raw, true]);
   if (!cmd) return;
   const arg = cmd.split(/\s+/).slice(1).join(' ');
   const word = cmd.split(/\s+/)[0];
-  if (word === 'help') say('try: whoami, ls, projects, work, about, tools, contact, clear');
+  if (word === 'help') say('try: whoami, ls, backend, ai, starling, tools, about, contact, clear');
   else if (word === 'whoami') say('Arkadev Banerjee. Backend and AI agents engineer at CityMall since 2021.');
-  else if (word === 'ls') say('numbers  projects  work  about  tools  words  contact');
+  else if (word === 'ls') say('why  backend  path  ai  starling  proof  tools  me  contact');
   else if (word === 'clear') lines.length = 0;
   else if (word === 'sudo') say('nice try.', 'warn');
   else if (word === 'rm') say('blocked by a guardrail. I build those.', 'warn');
   else if (word === 'hi' || word === 'hello' || word === 'hey') say('hi! type help to see what I can do.');
   else if (word === 'email' || word === 'mail') say('arkadev220701@gmail.com');
   else if (word === 'exit') say('no exit here. scroll down instead.');
-  else if ((word === 'cd' || word === 'open') && SECTIONS[arg]) go(arg);
-  else if (SECTIONS[word]) go(word);
+  else if ((word === 'cd' || word === 'open') && SECTIONS[arg]) jump(arg);
+  else if (SECTIONS[word]) jump(word);
   else say('command not found: ' + word + '. type help', 'warn');
 };
 const typeChar = (ch) => { if (input.length < 42) input += ch; };
 const keyAction = (code, key) => {
   if (code === 'Enter') { run(input); input = ''; }
   else if (code === 'Backspace') input = input.slice(0, -1);
-  else if (code === 'Escape' || code === 'Backquote' && !key) input = '';
+  else if (code === 'Escape' || (code === 'Backquote' && !key)) input = '';
   else if (key && key.length === 1) typeChar(key);
   else if (!key) { const ch = charOf(code); if (ch) typeChar(ch); }
   render();
 };
-
 // A ghost types a few commands until you take over.
 let ghost = !still, gTimer = 0, stageOn = false;
 const SCRIPT = ['whoami', 'rm -rf /', 'help'];
@@ -182,7 +299,6 @@ const takeOver = () => {
 seen(stage, (on) => { stageOn = on; });
 render();
 if (ghost) setTimeout(ghostRun, 1200); else { say('click the keyboard and type help.', 'ok'); render(); }
-// On touch screens a see-through text field covers the box, so a tap opens the phone keyboard.
 const kin = $('ktin');
 stage.addEventListener('pointerdown', (e) => { takeOver(); if (e.target !== kin) stage.focus({ preventScroll: true }); });
 kin.addEventListener('focus', takeOver);
@@ -197,32 +313,6 @@ kin.addEventListener('keydown', (e) => {
   e.preventDefault(); kb.api?.tap('Enter');
   run(input); input = ''; kin.value = ''; render();
 });
-// The box takes the space left on the first screen, so all of it shows.
-// Wide screens: the buttons move up into the empty space after "work.", on the same right edge as the box below.
-const heroTop = document.querySelector('.hero-top'), btns = heroTop.querySelector('.btns');
-const hw = heroTop.querySelectorAll('.h1 .w'), wThat = hw[3], wWork = hw[4];
-const BTN_Y = 0.55;
-const placeBtns = () => {
-  heroTop.classList.remove('cta-up');
-  const end = heroTop.clientWidth, w = btns.offsetWidth, h = btns.offsetHeight;
-  const room = end - (wWork.offsetLeft + wWork.offsetWidth) - 48;
-  if (heroSplit.matches || innerWidth < 900 || wWork.offsetTop <= wThat.offsetTop || room < w) return;
-  heroTop.style.setProperty('--bx', end - w + 'px');
-  heroTop.style.setProperty('--by', Math.round(wWork.offsetTop + wWork.offsetHeight * BTN_Y - h / 2) + 'px');
-  heroTop.classList.add('cta-up');
-};
-placeBtns();
-new ResizeObserver(() => { placeBtns(); fitW = 0; fitStage(); }).observe(heroTop.querySelector('.h1'));
-let fitW = 0;
-const fitStage = () => {
-  if (innerWidth === fitW) return;
-  fitW = innerWidth;
-  const top = stage.getBoundingClientRect().top + scrollY;
-  stage.style.height = Math.round(Math.min(heroSplit.matches ? 660 : 580, Math.max(240, innerHeight - top - 16))) + 'px';
-};
-fitStage(); document.fonts?.ready.then(() => { placeBtns(); fitW = 0; fitStage(); });
-addEventListener('resize', () => { placeBtns(); fitStage(); render(); });
-heroSplit.addEventListener('change', () => { placeBtns(); fitW = 0; fitStage(); render(); });
 stage.addEventListener('keydown', (e) => {
   if (e.key === 'Tab') return;
   if (e.metaKey || e.ctrlKey) { kb.api?.tap(e.code); return; }
@@ -234,161 +324,21 @@ stage.addEventListener('keydown', (e) => {
 stage.addEventListener('keyup', (e) => kb.api?.up(e.code === 'Backquote' ? 'Escape' : e.code));
 stage.addEventListener('blur', () => kb.api?.upAll());
 
-// ---------- Projects ----------
-// Three agent panes keep printing what they do.
-const term = $('term');
-if (term) {
-  const L = [
-    [['reading the checkout flow', ''], ['found a double charge', ''], ['wrote a failing test', 'dim'], ['fixed it, tests pass', 'ok'], ['asked for a review', ''], ['review passed, merged', 'ok']],
-    [['plan: 3 steps, 4 files', ''], ['editing the order service', ''], ['go vet ./... clean', 'ok'], ['running benchmarks', 'dim'], ['opened a draft change', ''], ['waiting for checks', 'dim']],
-    [['recalled 3 notes', 'dim'], ['no secrets in the diff', 'ok'], ['blocked: delete on prod', 'warn'], ['asked a human for a yes', ''], ['approved, continuing', 'ok'], ['usage logged locally', 'dim']],
-  ];
-  const mark = { ok: '✓', warn: '!', dim: '·', '': '›' };
-  const panes = [...term.querySelectorAll('.pane')].map((p) => { const box = document.createElement('div'); box.className = 'lines'; p.append(box); return box; }), idx = [0, 0, 0];
-  let on = false;
-  seen(term, (v) => { on = v; });
-  const tick = (k, force) => {
-    if ((!on && !force) || panes[k].offsetParent === null) return;
-    const [text, cls] = L[k][idx[k]++ % L[k].length];
-    const d = document.createElement('div');
-    d.className = 'ln ' + cls;
-    const b = document.createElement('b'); b.textContent = k === 2 ? mark[cls] : '›';
-    const s = document.createElement('span'); s.textContent = text;
-    d.append(b, s);
-    panes[k].appendChild(d);
-    const over = () => { const last = panes[k].lastElementChild; return last.offsetTop + last.offsetHeight > panes[k].clientHeight; };
-    while (over() && panes[k].querySelectorAll('.ln').length > 1) panes[k].querySelector('.ln').remove();
-  };
-  [0, 1, 2].forEach((k) => { for (let i = 0; i < 4; i++) tick(k, true); if (!still) setInterval(() => tick(k), 1200 + k * 380); });
-}
-
-// The eval card rewinds the code and scores the agent.
-const gitm = $('gitm'), gith = $('gith');
-if (gitm) {
-  const STEPS = [[0, '$ eval run', 'hi'], [700, 'rewinding to just before the real fix…', ''], [2300, 'agent is working on it…', 'dim'], [3500, '✓ found the root cause', 'ok'], [4200, '✓ listed every file the fix touches', 'ok'], [4900, '✓ the fix passes the real tests', 'ok'], [5700, 'scored against the real fix: 3 of 3', 'hi']];
-  let on = false, timers = [];
-  const cycle = () => {
-    timers.forEach(clearTimeout); timers = [];
-    gitm.replaceChildren(); gith.style.left = '90%';
-    STEPS.forEach(([t, text, cls], i) => timers.push(setTimeout(() => {
-      const d = document.createElement('div'); d.className = cls; d.textContent = text; gitm.append(d);
-      if (i === 1) gith.style.left = '60%';
-    }, t)));
-  };
-  const show = () => { STEPS.forEach(([, text, cls]) => { const d = document.createElement('div'); d.className = cls; d.textContent = text; gitm.append(d); }); gith.style.left = '60%'; };
-  if (still) show();
-  else seen(gitm, (v) => { if (v && !on) { cycle(); on = setInterval(cycle, 9000); } else if (!v && on) { clearInterval(on); on = false; } });
-}
-
-// ---------- Work: the row in the middle of the screen is lit, and the panel on the left shows it ----------
-const wl = document.querySelector('.wl');
-if (wl) {
-  wl.classList.add('js');
-  const rows = [...wl.querySelectorAll('.wr:not(.sm)')];
-  let viz = null, active = -1;
-  const setActive = (i) => {
-    if (i === active) return;
-    active = i;
-    rows.forEach((r, k) => r.classList.toggle('on', k === i));
-    viz?.set(i);
-  };
-  rows.forEach((r, i) => {
-    seen(r, (on) => { if (on) setActive(i); }, { rootMargin: '-45% 0px -45% 0px' });
-    r.addEventListener('pointerenter', () => setActive(i));
-  });
-  setActive(0);
-  const wv = $('wv');
-  const io = seen(wv, (on) => {
-    if (!on) return;
-    io.disconnect();
-    import('./workviz.js').then((m) => { viz = m.workViz(wv, still); viz.set(active); });
-  }, { rootMargin: '300px' });
-}
-
-// ---------- About ----------
-const mq = $('mq');
-let mx = 0, dir = -1, vel = 0, lastY = scrollY, half = 0, mqOn = false;
-addEventListener('scroll', () => { const dy = scrollY - lastY; lastY = scrollY; if (dy) dir = dy > 0 ? -1 : 1; vel = Math.min(16, Math.abs(dy) * 0.3); }, { passive: true });
-seen(mq, (on) => { mqOn = on; });
-const mqLoop = () => {
-  requestAnimationFrame(mqLoop);
-  if (!mqOn) return;
-  if (!half) half = mq.scrollWidth / 2;
-  if (!still) { mx += dir * (0.7 + vel); vel *= 0.93; }
-  if (mx <= -half) mx += half;
-  if (mx > 0) mx -= half;
-  mq.style.transform = 'translate3d(' + mx + 'px,0,0)';
-};
-mqLoop();
-
-const clock = $('clock');
-const fmt = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });
-const tickClock = () => { clock.textContent = fmt.format(new Date()) + ' IST'; };
-tickClock(); setInterval(tickClock, 15000);
-
-// The statement lights up word by word as you scroll past it.
-const stmt = $('stmt');
-const words = stmt.textContent.trim().split(/\s+/);
-stmt.replaceChildren(...words.flatMap((w, i) => { const s = document.createElement('span'); s.className = 'sw'; s.textContent = w; return i < words.length - 1 ? [s, ' '] : [s]; }));
-const sws = stmt.querySelectorAll('.sw');
-let stmtOn = false, stmtQueued = false;
-const lightStmt = () => {
-  stmtQueued = false;
-  const r = stmt.getBoundingClientRect(), vh = innerHeight;
-  const p = still ? 1 : Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (vh * 0.5)));
-  const n = Math.round(p * sws.length);
-  sws.forEach((s, i) => s.classList.toggle('lit', i < n));
-};
-seen(stmt, (on) => { stmtOn = on; if (on) lightStmt(); });
-addEventListener('scroll', () => { if (stmtOn && !stmtQueued) { stmtQueued = true; requestAnimationFrame(lightStmt); } }, { passive: true });
-lightStmt();
-
-// ---------- Tools: show all, or only the ones I use most ----------
-const seg = $('seg'), tgrid = $('tgrid');
-const pill = seg.querySelector('i');
-const placePill = () => { const b = seg.querySelector('button.on'); pill.style.width = b.offsetWidth + 'px'; pill.style.transform = 'translateX(' + b.offsetLeft + 'px)'; };
-placePill();
-document.fonts?.ready.then(placePill);
-addEventListener('resize', placePill);
-tgrid.querySelectorAll('li').forEach((li, i) => { li.style.viewTransitionName = 't' + i; });
-tgrid.querySelectorAll('.tg').forEach((g, i) => { g.style.viewTransitionName = 'g' + i; });
-const pickTools = (b, animate) => {
-  seg.querySelectorAll('button').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
-  placePill();
-  const apply = () => tgrid.classList.toggle('fm', b.dataset.f === 'm');
-  if (animate && document.startViewTransition && !still) document.startViewTransition(apply); else apply();
-};
-// Small screens open on the short list.
-if (matchMedia('(max-width: 900px)').matches) pickTools(seg.querySelector('[data-f="m"]'), false);
-seg.addEventListener('click', (e) => {
-  const b = e.target.closest('button');
-  if (b && !b.classList.contains('on')) pickTools(b, true);
-});
-
-
-// ---------- Back to top, with a ring that fills as you read ----------
-const totop = $('totop'), topr = $('topr');
-let topQueued = false, topY = scrollY, topUp = false;
-const placeTop = () => {
-  topQueued = false;
-  if (Math.abs(scrollY - topY) > 6) { topUp = scrollY < topY; topY = scrollY; }
-  const max = document.documentElement.scrollHeight - innerHeight;
-  const p = max > 0 ? scrollY / max : 0;
-  topr.style.strokeDashoffset = String(150.8 * (1 - p));
-  totop.classList.toggle('show', scrollY > innerHeight * 0.8 && (innerWidth >= 1440 || topUp || max - scrollY < 80));
-};
-addEventListener('scroll', () => { if (!topQueued) { topQueued = true; requestAnimationFrame(placeTop); } }, { passive: true });
-placeTop();
-totop.addEventListener('click', () => scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' }));
-
-// ---------- 3D scenes load only when they are about to be seen ----------
+// ---------- 3D loads only when it is about to be seen ----------
 const lazy = (el, fn) => {
-  if (!el) return;
   const io = seen(el, (on) => {
     if (!on) return;
     io.disconnect();
     import('./scenes.js').then(fn).catch((e) => console.warn('3D unavailable', e));
-  }, { rootMargin: '300px' });
+  }, { rootMargin: '400px' });
 };
 lazy($('gl'), (m) => { kb.api = m.keyboard($('gl'), stage, still, (code) => { takeOver(); stage.focus({ preventScroll: true }); keyAction(code, ''); }); });
-lazy($('gl2'), (m) => m.starling($('gl2'), still));
+lazy($('gl2'), (m) => { stars = m.starling($('gl2'), still, film); kick(); });
+
+// ---------- Start ----------
+const relayout = () => { measure(); if (film) fitTools(); render(); scenes.forEach((s) => { s.live = true; s.xs = s.x = (scrollY - s.top) / s.sp; }); kick(); };
+if (!film) { tfit.classList.add('all'); git.classList.add('rw'); most.forEach((li) => li.classList.add('on')); }
+addEventListener('scroll', kick, { passive: true });
+addEventListener('resize', relayout);
+document.fonts?.ready.then(relayout);
+relayout();

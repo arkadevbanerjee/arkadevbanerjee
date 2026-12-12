@@ -127,10 +127,10 @@ const scenes = [
   },
 ];
 
-export function workViz(canvas, still) {
+export function workViz(canvas, still, opt = {}) {
   const g = canvas.getContext('2d');
-  let cur = 0, next = 0, fade = 1, on = false, w = 0, h = 0;
-  const size = () => { const r = canvas.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); w = r.width; h = r.height; canvas.width = w * d; canvas.height = h * d; g.setTransform(d, 0, 0, d, 0, 0); };
+  let cur = 0, next = 0, fade = 1, on = false, w = 0, h = 0, d = 1;
+  const size = () => { const r = canvas.getBoundingClientRect(); d = Math.min(2, devicePixelRatio || 1); w = r.width; h = r.height; canvas.width = w * d; canvas.height = h * d; };
   size();
   new ResizeObserver(size).observe(canvas);
   new IntersectionObserver((es) => { on = es[0].isIntersecting; }).observe(canvas);
@@ -142,9 +142,13 @@ export function workViz(canvas, still) {
     if (!on || !w) return;
     if (next !== cur) { fade -= dt * 5; if (fade <= 0) { cur = next; fade = 0; } }
     else if (fade < 1) fade = Math.min(1, fade + dt * 4);
+    g.setTransform(d, 0, 0, d, 0, 0);
     g.clearRect(0, 0, w, h);
+    // A big stage scales the drawing up, so it reads at the size of the screen.
+    const s = opt.vw ? Math.max(1, Math.min(w / opt.vw, h / opt.vh)) : 1;
+    g.setTransform(d * s, 0, 0, d * s, 0, 0);
     g.globalAlpha = fade;
-    scenes[cur](g, w, h, still ? 2.6 : (now - t0) / 1000);
+    scenes[cur](g, w / s, h / s, still ? 2.6 : (now - t0) / 1000);
     g.globalAlpha = 1;
   };
   requestAnimationFrame(frame);

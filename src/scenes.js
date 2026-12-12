@@ -228,19 +228,22 @@ export function keyboard(canvas, stage, still, onTap) {
 }
 
 // A drone light show. The fleet flies between shapes; your cursor is an obstacle it steers around.
-export function starling(canvas, still) {
+export function starling(canvas, still, scrub) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: false, alpha: true });
   renderer.setPixelRatio(pixelRatio());
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(38, 1, 0.1, 300);
   const n = innerWidth < 700 ? 1000 : 1700;
   const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), off = new Float32Array(n * 3);
-  const side = Math.ceil(Math.sqrt(n)), ground = [], sphere = [], text = [], wave = [];
+  const side = Math.ceil(Math.sqrt(n)), cube = Math.ceil(Math.cbrt(n)), ground = [], sphere = [], text = [], wave = [], lattice = [];
   for (let i = 0; i < n; i++) {
     ground.push([(i % side - side / 2) * 0.55, -4.6, (Math.floor(i / side) - side / 2) * 0.55]);
     const y = 1 - (i / (n - 1)) * 2, r = Math.sqrt(1 - y * y), th = i * 2.39996;
     sphere.push([Math.cos(th) * r * 5.8, y * 5.8 + 0.6, Math.sin(th) * r * 5.8]);
     const gx = (i % 64) / 63 - 0.5, gz = Math.floor(i / 64) / (n / 64) - 0.5;
     wave.push([gx * 22, Math.sin(gx * 9) * 1.5 + Math.cos(gz * 7) * 1.1 + 0.6, gz * 10]);
+    // Every drone keeps the same distance from its neighbours.
+    const lx = i % cube, ly = Math.floor(i / cube) % cube, lz = Math.floor(i / (cube * cube));
+    lattice.push([(lx - (cube - 1) / 2) * 0.95, (ly - (cube - 1) / 2) * 0.95 + 0.6, (lz - (cube - 1) / 2) * 0.95]);
   }
   const c2 = document.createElement('canvas'); c2.width = 1000; c2.height = 220;
   const cx = c2.getContext('2d');
@@ -249,8 +252,9 @@ export function starling(canvas, still) {
   const data = cx.getImageData(0, 0, 1000, 220).data, tp = [];
   for (let y = 0; y < 220; y += 3) for (let x = 0; x < 1000; x += 3) if (data[(y * 1000 + x) * 4 + 3] > 140) tp.push([(x - 500) / 45, (110 - y) / 45 + 0.8, 0]);
   for (let i = 0; i < n; i++) { const p = tp[Math.floor((i * tp.length) / n)] || [0, 0, 0]; text.push([p[0], p[1], (Math.random() - 0.5) * 0.25]); }
-  const forms = [ground, sphere, text, wave];
-  const cols = [[0.55, 0.62, 1], [0.8, 0.85, 1], [1, 1, 1], [0.55, 0.62, 1]];
+  // Scrolled: ground, the name, a sphere, a wave, then the even lattice. Unscrolled: the old loop.
+  const forms = scrub ? [ground, text, sphere, wave, lattice] : [ground, sphere, text, wave];
+  const cols = scrub ? [[0.55, 0.62, 1], [1, 1, 1], [0.8, 0.85, 1], [0.55, 0.62, 1], [0.9, 1, 0.95]] : [[0.55, 0.62, 1], [0.8, 0.85, 1], [1, 1, 1], [0.55, 0.62, 1]];
   const delay = new Float32Array(n);
   for (let i = 0; i < n; i++) delay[i] = Math.random() * 0.35 + (i / n) * 0.25;
   const geo = new T.BufferGeometry();
@@ -270,14 +274,17 @@ export function starling(canvas, still) {
     const wide = camera.aspect > 1.4;
     const a = wide ? camera.aspect * 0.56 : camera.aspect;
     dist = Math.max(22 / (0.92 * 2 * t * a), 12.5 / (0.86 * 2 * t));
-    if (wide) camera.setViewOffset(view0.w, view0.h, -view0.w * 0.2, 0, view0.w, view0.h); else camera.clearViewOffset();
+    if (wide) camera.setViewOffset(view0.w, view0.h, -view0.w * 0.2, 0, view0.w, view0.h);
+    // Tall screens: lift the fleet into the top half, above the words.
+    else if (camera.aspect < 0.9) camera.setViewOffset(view0.w, view0.h, 0, view0.h * 0.17, view0.w, view0.h);
+    else camera.clearViewOffset();
   });
 
   const ptr = { x: 9, y: 9, on: false };
   canvas.addEventListener('pointermove', (e) => { const b = canvas.getBoundingClientRect(); ptr.x = ((e.clientX - b.left) / b.width) * 2 - 1; ptr.y = -((e.clientY - b.top) / b.height) * 2 + 1; ptr.on = true; });
   canvas.addEventListener('pointerleave', () => { ptr.on = false; });
   const HOLD = 2.6, MOVE = 3.2, CYCLE = HOLD + MOVE;
-  let shift = 0;
+  let shift = 0, sx = 0;
   const t0 = performance.now();
   canvas.addEventListener('click', () => { const t = (performance.now() - t0) / 1000 + shift, ph = (t % CYCLE) - HOLD; if (ph < 0) shift += -ph; });
   const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
@@ -294,11 +301,17 @@ export function starling(canvas, still) {
     camera.updateMatrixWorld();
     m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     right.setFromMatrixColumn(camera.matrixWorld, 0); up.setFromMatrixColumn(camera.matrixWorld, 1);
-    const k = Math.floor(t / CYCLE) % forms.length, ph = (t % CYCLE) - HOLD;
-    const A = forms[k], B = forms[(k + 1) % forms.length], ca = cols[k], cb = cols[(k + 1) % forms.length];
+    let k = Math.floor(t / CYCLE) % forms.length, ph = (t % CYCLE) - HOLD, kb = (k + 1) % forms.length;
+    if (scrub) {
+      // Each beat brings the next shape; the move happens between beats, the shape holds while you read.
+      const s = Math.max(0, Math.min(forms.length - 1, sx)), j = Math.max(0, Math.min(forms.length - 1, Math.floor(s + 0.5)));
+      k = Math.max(0, j - 1); kb = j;
+      ph = j === 0 ? 0 : Math.max(0, Math.min(1, (s - (j - 0.5)) / 0.6)) * MOVE;
+    }
+    const A = forms[k], B = forms[kb], ca = cols[k], cb = cols[kb];
     const decay = Math.exp(-2.4 * dt), a = camera.aspect;
     for (let i = 0; i < n; i++) {
-      const u = ph <= 0 ? 0 : ease(Math.min(1, Math.max(0, (ph / MOVE - delay[i] * 0.5) / 0.7)));
+      const u = scrub && k === kb ? 0 : ph <= 0 ? 0 : ease(Math.min(1, Math.max(0, (ph / MOVE - delay[i] * 0.5) / 0.7)));
       const p = A[i], q = B[i], lift = Math.sin(u * Math.PI) * 1.6, j = i * 3;
       let x = p[0] + (q[0] - p[0]) * u, y = p[1] + (q[1] - p[1]) * u + lift, z = p[2] + (q[2] - p[2]) * u;
       off[j] *= decay; off[j + 1] *= decay; off[j + 2] *= decay;
@@ -319,4 +332,5 @@ export function starling(canvas, still) {
     renderer.render(scene, camera);
   };
   frame();
+  return { setX(x) { sx = x; } };
 }
