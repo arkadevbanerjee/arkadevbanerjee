@@ -54,7 +54,7 @@ const paintScene = (s) => {
   for (const it of s.items) {
     // Each item is in, before or past. Crossing a threshold starts a timed transition in CSS,
     // so scrolling can never leave a line half faded or blurred.
-    const past = x >= it.b - 0.3, open = it.a === 0 ? it.mix || s.a > 0.6 : x >= it.a - 0.3;
+    const past = x >= it.b - 0.3, open = it.a === 0 ? it.mix || s.a > 0.3 : x >= it.a - 0.3;
     const st = past ? 2 : open ? 1 : 0;
     if (st === it.op) continue;
     it.op = st;
@@ -162,24 +162,28 @@ if (byId.ai) byId.ai.hook = (x) => {
 };
 
 // Starling: the card opens to the full screen, and the fleet changes shape with each beat.
-const sky = $('sky');
+const sky = $('sky'), skyEdge = $('skyedge');
 let stars = null;
 if (byId.starling) byId.starling.dark = () => (byId.starling.skyTop ?? 999) < 36;
 const skyClip = (x, s) => {
   const W = innerWidth, Hh = s.H, e = 1 - Math.pow(1 - clamp((x - 0.35) / 0.55), 3);
   const narrow = W < 900;
   const cw = Math.min(1100, W - (narrow ? 32 : 2 * Math.min(96, W * 0.06))), ch = Math.min(Hh * (narrow ? 0.42 : 0.5), cw * 0.62);
-  const t0 = Hh * (narrow ? 0.44 : 0.4), l0 = (W - cw) / 2, b0 = Math.max(0, Hh - t0 - ch);
+  const t0 = Hh * (narrow ? 0.3 : 0.4), l0 = (W - cw) / 2, b0 = Math.max(0, Hh - t0 - ch);
   const r = 28 * (1 - e);
   s.skyTop = t0 * (1 - e);
-  sky.style.clipPath = 'inset(' + (t0 * (1 - e)).toFixed(1) + 'px ' + (l0 * (1 - e)).toFixed(1) + 'px ' + (b0 * (1 - e)).toFixed(1) + 'px ' + (l0 * (1 - e)).toFixed(1) + 'px round ' + r.toFixed(1) + 'px)';
+  const ins = (t0 * (1 - e)).toFixed(1) + 'px ' + (l0 * (1 - e)).toFixed(1) + 'px ' + (b0 * (1 - e)).toFixed(1) + 'px ' + (l0 * (1 - e)).toFixed(1) + 'px';
+  sky.style.clipPath = 'inset(' + ins + ' round ' + r.toFixed(1) + 'px)';
+  // The closed card's edge, so a dark card still reads as a card on a dark page.
+  skyEdge.style.inset = ins; skyEdge.style.borderRadius = r.toFixed(1) + 'px'; skyEdge.style.opacity = (1 - e).toFixed(3);
 };
 if (byId.starling) byId.starling.hook = (x, s) => { if (film) skyClip(x, s); stars?.setX(x); };
 
 // Numbers: each beat's count runs up and its bars grow while the beat plays.
 const pq = [...document.querySelectorAll('#proof .bt.proof')].map((bt) => ({ k: +bt.dataset.in, cnts: [...bt.querySelectorAll('.cnt')], bars: [...bt.querySelectorAll('.wk i')], rows: [...bt.querySelectorAll('.hist i')] }));
 if (byId.proof) byId.proof.hook = (x) => pq.forEach((g) => {
-  const u = clamp((x - g.k + 0.6) / 0.75), e = 1 - Math.pow(1 - u, 3);
+  // The first count starts while its sheet is still rising, so it never sits at zero on screen.
+  const u = g.k ? clamp((x - g.k + 0.6) / 0.75) : clamp((x + 1) / 0.9), e = 1 - Math.pow(1 - u, 3);
   g.cnts.forEach((c) => { const d = +(c.dataset.d || 0); c.textContent = (+c.dataset.n * e).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); });
   g.bars.forEach((b, i, a) => { b.style.transform = 'scaleY(' + clamp((u * 1.25 - (i / a.length) * 0.8) / 0.45).toFixed(3) + ')'; });
   g.rows.forEach((r, i, a) => { r.style.transform = 'scaleX(' + clamp((u * 1.25 - (i / a.length) * 0.5) / 0.6).toFixed(3) + ')'; });
@@ -372,6 +376,12 @@ lazy($('gl2'), (m) => { stars = m.starling($('gl2'), still, film); kick(); });
 const relayout = () => { measure(); if (film) fitTools(); render(); scenes.forEach((s) => { s.live = true; s.xs = s.x = (scrollY - s.top) / s.sp; }); kick(); };
 if (!film) { tfit.classList.add('all'); git.classList.add('rw'); most.forEach((li) => li.classList.add('on')); }
 addEventListener('scroll', kick, { passive: true });
-addEventListener('resize', relayout);
+// A phone browser shows and hides its toolbar while you scroll. Nothing here depends on that height
+// (frames use the large viewport), so skip the heavy relayout instead of stalling the scroll.
+let lastW = innerWidth, lastH = innerHeight;
+addEventListener('resize', () => {
+  if (touch && innerWidth === lastW && Math.abs(innerHeight - lastH) < 160) return;
+  lastW = innerWidth; lastH = innerHeight; relayout();
+});
 document.fonts?.ready.then(relayout);
 relayout();

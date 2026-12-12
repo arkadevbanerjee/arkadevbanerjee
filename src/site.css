@@ -6,7 +6,7 @@
 @font-face{font-family:'Caveat';font-style:normal;font-weight:400 700;font-display:block;src:url(/fonts/caveat.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 html{background:var(--bg)}
 body{margin:0}
-:root[data-theme="light"]{--bg:#F5F6F8;--surface:#FFFFFF;--ink:#0B0B0C;--ink-2:#4B4E57;--ink-3:#6E727C;--line:rgba(11,11,12,.10);--line-2:rgba(11,11,12,.18);
+:root[data-theme="light"]{--bg:#F5F6F8;--surface:#FFFFFF;--ink:#0B0B0C;--ink-2:#4B4E57;--ink-3:#676B75;--line:rgba(11,11,12,.10);--line-2:rgba(11,11,12,.18);
   --blue:#3346FF;--panel:#0E0F12;--chip:#ECEEF2;--night:#0C0D10;--pill-d:#0B0B0C;--pill-d-ink:#FFFFFF;--pill-l:#FFFFFF;--pill-l-ink:#0B0B0C;--sheet-sh:rgba(11,11,12,.14)}
 :root[data-theme="dark"]{--bg:#0A0B0D;--surface:#131418;--ink:#F2F3F5;--ink-2:#B3B7C1;--ink-3:#8A8E99;--line:rgba(255,255,255,.09);--line-2:rgba(255,255,255,.18);
   --blue:#7C88FF;--panel:#15161B;--chip:#1B1C21;--night:#121318;--pill-d:#F2F3F5;--pill-d-ink:#0B0B0C;--pill-l:#1B1C21;--pill-l-ink:#F2F3F5;--sheet-sh:rgba(0,0,0,.5)}
@@ -21,8 +21,7 @@ body{margin:0}
 .scr{font-family:'Caveat',cursive;font-weight:700;color:var(--blue);letter-spacing:0}
 .note{font-family:'Caveat',cursive;font-weight:600;font-size:26px;line-height:1;color:var(--blue);display:inline-flex;align-items:flex-end;gap:6px;white-space:nowrap}
 .note svg{width:54px;height:34px;flex:none}
-.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#53D18B;animation:live 2s infinite;flex:none}
-@keyframes live{0%{box-shadow:0 0 0 0 rgba(83,209,139,.55)}70%,100%{box-shadow:0 0 0 8px rgba(83,209,139,0)}}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#53D18B;flex:none}
 
 /* header: always there, always the two ways to reach me */
 .hd{position:fixed;left:0;right:0;top:0;z-index:30;pointer-events:none}
@@ -172,7 +171,7 @@ body{margin:0}
 .lines{flex:1;min-width:0;min-height:0;align-self:stretch;overflow:hidden;display:flex;flex-direction:column;gap:3px}
 .ln{display:grid;grid-template-columns:1.4em minmax(0,1fr)}
 .ln b{font-weight:400;opacity:.6}
-.ln.ok{color:#53D18B}.ln.warn{color:#F3D34A}.ln.dim{color:#6E727D}
+.ln.ok{color:#53D18B}.ln.warn{color:#F3D34A}.ln.dim{color:#7F8490}
 .ln.warn.on{animation:flash 1.2s .2s 2}
 @keyframes flash{50%{background:rgba(243,211,74,.14)}}
 .mem{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:#1E2140;color:#C3C8FF;font:500 13px 'Geist',sans-serif;white-space:nowrap}
@@ -190,7 +189,7 @@ body{margin:0}
 .gl{position:absolute;top:36px;font:500 12px 'Geist Mono',monospace;color:#8A8E99;white-space:nowrap;transform:translateX(-7px)}
 .gl.c{transform:translateX(-50%)}.gl.r{transform:translateX(-75%)}
 .git-msg{font:400 clamp(13px,1.1vw,16px)/1.6 'Geist Mono',monospace;display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow:hidden}
-.git-msg .ok{color:#53D18B}.git-msg .dim{color:#6E727D}.git-msg .hi{color:#fff;font-weight:500}
+.git-msg .ok{color:#53D18B}.git-msg .dim{color:#7F8490}.git-msg .hi{color:#fff;font-weight:500}
 
 /* Starling: the card opens to the whole screen */
 .pre{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:calc(var(--hdh) + 8vh)}
@@ -198,7 +197,10 @@ body{margin:0}
 .sky{position:absolute;inset:0;z-index:2;background:radial-gradient(120% 100% at 70% 100%,#1A2150 0%,#0B0E1F 50%,#06070C 100%);color:#fff;overflow:hidden}
 .sky canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
 .sky::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,7,12,.85) 0%,rgba(6,7,12,.45) 34%,rgba(6,7,12,0) 56%);pointer-events:none;z-index:1}
-.sky-copy{position:absolute;left:var(--pad);bottom:calc(var(--railh) + 6vh);z-index:2;width:min(500px,38%);display:grid;pointer-events:none}
+.sky-edge{position:absolute;z-index:3;pointer-events:none;opacity:0}
+:root[data-theme="dark"] .sky-edge{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+:root:not(.film) .sky-edge{display:none}
+.sky-copy{position:absolute;left:var(--pad);bottom:calc(var(--railh) + 6vh + 100lvh - 100svh);z-index:2;width:min(500px,38%);display:grid;pointer-events:none}
 .sky-copy>*{grid-area:1/1}
 .sky-copy .hl{font-size:clamp(32px,3.6vw,56px);color:#fff}
 .sky-copy .big .hl{font-size:clamp(64px,8vw,96px)}
@@ -317,10 +319,12 @@ body{margin:0}
   .sub{margin-top:14px;font-size:16.5px}
   .sky::after{background:linear-gradient(0deg,rgba(6,7,12,.92) 0%,rgba(6,7,12,.6) 40%,rgba(6,7,12,0) 64%)}
   .sky-copy{left:var(--pad);right:var(--pad);width:auto}
-  .ph-card{width:auto;left:var(--pad);right:var(--pad);top:auto;bottom:calc(var(--railh) + 12px);display:grid;grid-template-columns:1fr 1fr;gap:0 16px;padding:4px 18px}
+  .ph-card{width:auto;left:var(--pad);right:var(--pad);top:auto;bottom:calc(var(--railh) + 12px + 100lvh - 100svh);display:grid;grid-template-columns:1fr 1fr;gap:0 16px;padding:4px 18px}
   .ph-card div:nth-child(2){border-top:0}
   .ph-l{display:none}
-  .mq-w{bottom:auto;top:54%}
+  /* The person fills an upright screen, so the words pass in front of him instead of hiding behind. */
+  .mq-w{bottom:auto;top:51%;z-index:4}
+  .mq{font-size:11vw;text-shadow:0 2px 18px rgba(6,10,30,.55)}
   .tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .rv-card{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px}
   .pane{flex-direction:column;gap:6px}
@@ -372,15 +376,19 @@ body{margin:0}
   .ft-av{width:84px;height:84px}
   .ft-bot{flex-direction:column;gap:4px}
   .rail{bottom:14px;height:40px;padding:0 14px;gap:10px}
-  .rail-s button{width:16px}
+  .rail-s{gap:0}
+  .rail-s button{width:20px;height:40px;padding:0 2px}
   .rail-t{min-width:0;font-size:12.5px}
   .ph-note{left:8%;top:18%;font-size:22px}
-  .mq{font-size:clamp(70px,22vw,120px)}
+  .h1-br{display:none}
+  .path{gap:36px}
+  .tl{height:48px}
   .sky-cap{left:var(--pad);right:auto}
 }
 /* Short phones (an iPhone SE, or any phone with its toolbars showing): the picture takes the room the words leave. */
 @media (max-width:600px) and (max-height:720px){
   .P{--railh:58px}
+  .mq-w{top:44%}
   .rail{bottom:10px;height:36px}
   .film .split{grid-template-rows:minmax(0,1fr) auto}
   .film .split>.device,.film .split>.book{align-self:stretch;height:auto;min-height:0;max-height:440px}
@@ -389,6 +397,13 @@ body{margin:0}
   .tfit.flow .tg li svg{display:none}
 }
 .film .book{display:flex;flex-direction:column}
+/* Phones and tablets held upright: the stage takes the height the words leave, so nothing floats above an empty band. */
+@media (max-width:900px) and (orientation:portrait) and (min-height:721px){
+  .film .split{grid-template-rows:minmax(0,560px) auto;align-content:center}
+  .film .split>.device{align-self:stretch;height:auto;min-height:0;max-height:none}
+  .film .split:has(>.book){grid-template-rows:auto auto}
+  .film .split>.book{height:auto;max-height:none}
+}
 .film .book .rules{flex:1;min-height:0;overflow:hidden}
 .lines.fade,.git-msg.fade{-webkit-mask-image:linear-gradient(transparent,#000 1.4em);mask-image:linear-gradient(transparent,#000 1.4em)}
 .rules.fade{-webkit-mask-image:linear-gradient(transparent,#000 18px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(transparent,#000 18px,#000 calc(100% - 28px),transparent)}
@@ -416,7 +431,7 @@ body{margin:0}
   .ph-card div{padding:7px 0}
   .ph-card div:nth-child(2){border-top:1px solid rgba(255,255,255,.1)}
   .ph-card dd{font-size:14px}
-  .mq-w{top:auto;bottom:4%}
+  .mq-w{top:auto;bottom:4%;z-index:2}
   .path{gap:20px}
   .wk{height:min(120px,26svh);margin-top:30px}
   .hist{margin-top:12px;gap:4px;font-size:13px}
@@ -439,14 +454,14 @@ body{margin:0}
 .book{position:relative;border-radius:28px;background:var(--panel);color:#C9CCD4;box-shadow:0 30px 80px -30px rgba(11,11,12,.45);overflow:hidden}
 :root[data-theme="dark"] .book{box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
 .rules{list-style:none;margin:0;padding:clamp(12px,1.6vw,20px) 0 clamp(18px,2.4vw,28px);counter-reset:r;font:400 clamp(14px,1.15vw,17px)/1.45 'Geist Mono',monospace}
-.rules li{counter-increment:r;display:flex;gap:18px;padding:10px clamp(18px,2.4vw,30px)}
+.rules li{counter-increment:r;display:flex;gap:18px;text-wrap:pretty;padding:10px clamp(18px,2.4vw,30px)}
 .rules li::before{content:counter(r);flex:none;width:1.2em;text-align:right;color:rgba(255,255,255,.28)}
 .film .rules li{transition:opacity .45s cubic-bezier(.2,.8,.2,1),transform .55s cubic-bezier(.2,.8,.2,1),background-color .45s,color .45s,box-shadow .45s}
 .film .rules li[data-at]:not(.on){opacity:0;transform:translateY(8px)}
 .book.focus .rules li.on:not(.hot){opacity:.3}
-.rules li.hot{background:rgba(124,136,255,.13);color:#fff;box-shadow:inset 3px 0 0 #7C88FF}
+.rules li.hot{background:rgba(124,136,255,.13);color:#fff;box-shadow:inset 0 0 0 1px rgba(124,136,255,.32)}
 .rules li.hot::before{color:#8F99FF}
-.rules li.add.hot{background:rgba(75,200,140,.14);box-shadow:inset 3px 0 0 #4BC88C}
+.rules li.add.hot{background:rgba(75,200,140,.14);box-shadow:inset 0 0 0 1px rgba(75,200,140,.38)}
 .rules li.add.hot::before{color:#7FDCAE}
 .scene.dark .book{box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
 .hist{display:grid;gap:10px;margin-top:clamp(24px,5vh,44px);width:min(760px,100%);font-size:15px}

@@ -266,16 +266,17 @@ export function starling(canvas, still, scrub) {
     fragmentShader: 'varying vec3 vC; void main(){ float d = length(gl_PointCoord - 0.5); float core = smoothstep(0.24, 0.0, d); float glow = smoothstep(0.5, 0.0, d) * 0.6; float a = core + glow; gl_FragColor = vec4(vC * a, a); }',
   });
   scene.add(new T.Points(geo, mat));
-  let dist = 22;
+  let dist = 22, lowWas = -1;
   const view0 = { w: 1, h: 1 };
   const view = watch(canvas, renderer, camera, () => {
     const rc = canvas.getBoundingClientRect(); view0.w = rc.width; view0.h = rc.height;
     const t = Math.tan(T.MathUtils.degToRad(camera.fov / 2));
     const wide = camera.aspect > 1.4;
     const a = wide ? camera.aspect * 0.56 : camera.aspect;
-    dist = Math.max(22 / (0.92 * 2 * t * a), 12.5 / (0.86 * 2 * t)) * (scrub ? 0.84 : 1);
+    dist = Math.max(22 / (0.92 * 2 * t * a), 12.5 / (0.86 * 2 * t)) * (scrub && camera.aspect >= 0.9 ? 0.84 : 1);
     // Points keep the same size on screen however far the camera sits, so a phone still sees a bright fleet.
     mat.uniforms.uSize.value = (scrub ? 230 : 150) * (dist / 26);
+    lowWas = -1;
     if (wide) camera.setViewOffset(view0.w, view0.h, -view0.w * 0.2, 0, view0.w, view0.h);
     // Tall screens: lift the fleet into the top half, above the words.
     else if (camera.aspect < 0.9) camera.setViewOffset(view0.w, view0.h, 0, view0.h * 0.17, view0.w, view0.h);
@@ -298,7 +299,12 @@ export function starling(canvas, still, scrub) {
     if (!view.visible) return;
     const t = still ? CYCLE * 2 - 0.1 : (performance.now() - t0) / 1000 + shift;
     const sw = Math.sin(t * 0.12) * 0.45;
-    camera.position.set(Math.sin(sw) * dist, 3 + Math.sin(t * 0.2) * 1.0, Math.cos(sw) * dist);
+    // Narrow screens sit far back to fit the name, which flattens the parked fleet into stripes.
+    // Before the card opens, the camera starts close, as on a wide screen, and pulls back as the fleet rises.
+    const low = scrub && camera.aspect < 0.9 ? Math.max(0, Math.min(1, 0.6 - sx)) : 0;
+    const d = dist + (Math.min(dist, 28) - dist) * low;
+    if (low !== lowWas) { lowWas = low; mat.uniforms.uSize.value = 230 * (d / 26) * (1 - 0.55 * low); }
+    camera.position.set(Math.sin(sw) * d, 3 + Math.sin(t * 0.2) * 1.0 + low * 5, Math.cos(sw) * d);
     camera.lookAt(0, 0.4, 0);
     camera.updateMatrixWorld();
     m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
