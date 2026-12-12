@@ -35,6 +35,7 @@ body{margin:0}
 .pill.dark{background:var(--pill-d);color:var(--pill-d-ink)}
 .pill.light{background:var(--pill-l);color:var(--pill-l-ink);box-shadow:inset 0 0 0 1px var(--line-2)}
 .pill.sm{height:44px;padding:0 18px;font-size:14px}
+.pill.cv svg{display:none}
 .hd.on-dark .logo{color:#F2F3F5}
 .hd .logo,.hd .tgl,.hd .pill{transition-duration:.15s}
 .hd.on-dark .tgl{background:rgba(255,255,255,.1);color:#F2F3F5}
@@ -233,7 +234,7 @@ body{margin:0}
 .sheet::backdrop{background:rgba(5,6,8,.55)}
 .sheet-hd{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:20px 24px;background:var(--bg);border-bottom:1px solid var(--line)}
 .sheet-hd h2{font-size:22px;font-weight:600;letter-spacing:-.02em}
-.sheet .x{width:44px;height:44px;border-radius:50%;background:var(--chip);font-size:24px;line-height:1}
+.sheet .x{width:44px;height:44px;border-radius:50%;background:var(--chip);display:grid;place-items:center}
 .sheet-b{padding:24px}
 .sheet .tgrid{transform:none!important}
 .sheet .tg li{opacity:1!important;transform:none!important}
@@ -328,8 +329,11 @@ body{margin:0}
 @media (max-width:600px){
   .P{--pad:16px}
   .hd-r .pill{height:40px;padding:0 14px;font-size:13.5px}
-  .hd-r .pill.em{width:40px;padding:0}
-  .hd-r .pill.em span{display:none}
+  .hd-r .pill.cv{width:40px;padding:0}
+  .hd-r .pill.cv span{display:none}
+  .hd-r .pill.cv svg{display:block}
+  .hd-r .pill.em svg{display:none}
+  .logo{font-size:22px}
   .logo{font-size:24px}
   .hd-r{gap:8px}
   .tgl{width:40px;height:40px}
