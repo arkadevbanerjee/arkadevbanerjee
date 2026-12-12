@@ -65,42 +65,6 @@ const scenes = [
     label(g, 'promise', px, 34, '#0b0b0c', 'center');
     g.strokeStyle = GREEN; g.lineWidth = 1.5; g.beginPath(); g.moveTo(px, 46); g.lineTo(px, lim - 4); g.stroke();
   },
-  // Millions of products, ranked again and again for each customer.
-  (g, w, h, t) => {
-    const cols = 5, rows = 3, gp = 10, tw = (w - 48 - gp * (cols - 1)) / cols, th = 52, y0 = 30;
-    const step = Math.floor(t / 1.6), p = ease(clamp((t % 1.6) / 0.8));
-    const order = (k) => { const a = [...Array(15).keys()]; let s = k * 9301 + 49297; for (let i = 14; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor((s / 233280) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-    const A = order(step), B = order(step + 1);
-    for (let id = 0; id < 15; id++) {
-      const ia = A.indexOf(id), ib = B.indexOf(id), slot = (s) => [24 + (s % cols) * (tw + gp), y0 + Math.floor(s / cols) * (th + gp)];
-      const [ax, ay] = slot(ia), [bx, by] = slot(ib), x = ax + (bx - ax) * p, y = ay + (by - ay) * p;
-      const top = (p < 0.5 ? ia : ib) < 3;
-      rr(g, x, y, tw, th, 10); g.fillStyle = top ? DEEP : 'rgba(255,255,255,.08)'; g.fill();
-      rr(g, x + 10, y + th - 16, tw * 0.5, 5, 3); g.fillStyle = top ? 'rgba(255,255,255,.7)' : DIM; g.fill();
-    }
-    label(g, 'ranked for you', 24, h - 62);
-  },
-  // Services talk to each other. One fails, traffic goes around it, it comes back.
-  (g, w, h, t) => {
-    const cx = w / 2, cy = h / 2 - 14, R = 78, n = 6, sick = Math.floor(t / 4) % n, phase = (t % 4) / 4;
-    const pts = [...Array(n)].map((_, i) => [cx + Math.cos((i / n) * 6.283 - 1.57) * R, cy + Math.sin((i / n) * 6.283 - 1.57) * R]);
-    g.strokeStyle = DIM; g.lineWidth = 1.3;
-    pts.forEach(([x, y], i) => { g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.stroke(); const [x2, y2] = pts[(i + 1) % n]; g.beginPath(); g.moveTo(x, y); g.lineTo(x2, y2); g.stroke(); });
-    const bad = phase > 0.2 && phase < 0.65;
-    pts.forEach(([x, y], i) => {
-      if (bad && i === sick) return;
-      const q = (t * 0.7 + i * 0.37) % 1;
-      g.fillStyle = BLUE; g.beginPath(); g.arc(cx + (x - cx) * q, cy + (y - cy) * q, 2.6, 0, 7); g.fill();
-    });
-    pts.forEach(([x, y], i) => {
-      const c = i === sick ? (bad ? YELLOW : phase >= 0.65 && phase < 0.85 ? GREEN : INK) : INK;
-      g.fillStyle = c; g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill();
-    });
-    g.fillStyle = DEEP; g.beginPath(); g.arc(cx, cy, 13, 0, 7); g.fill();
-    g.strokeStyle = GREEN; g.lineWidth = 1.6; g.beginPath();
-    for (let x = 24; x < w - 24; x += 2) { const k = ((x + t * 90) % 120) / 120, y = h - 44 - (k > 0.45 && k < 0.5 ? -16 : k > 0.5 && k < 0.55 ? 12 : 0); x === 24 ? g.moveTo(x, y) : g.lineTo(x, y); }
-    g.stroke();
-  },
 ];
 
 export function workViz(canvas, still, opt = {}) {

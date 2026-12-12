@@ -59,7 +59,11 @@ body{margin:0}
 /* beats: one idea at a time. Before the script runs, only the first beat shows. */
 .copy,.stack{display:grid;align-items:start}
 .copy>*,.stack>*{grid-area:1/1;min-width:0}
-.film [data-in]:not([data-in="0"]){opacity:0;visibility:hidden}
+.film [data-in]{opacity:0;visibility:hidden;transform:translate3d(0,26px,0);filter:blur(6px);transition:opacity .28s cubic-bezier(.4,0,1,1),transform .28s cubic-bezier(.4,0,1,1),filter .28s,visibility 0s .28s}
+.film [data-in].past{transform:translate3d(0,-18px,0)}
+.film [data-in].in{opacity:1;visibility:visible;transform:none;filter:none;transition:opacity .5s cubic-bezier(.2,.8,.2,1) .16s,transform .7s cubic-bezier(.2,.8,.2,1) .16s,filter .5s .16s,visibility 0s}
+.film .screen[data-in],.film .screen[data-in].past{transform:none;filter:none;transition:opacity .45s cubic-bezier(.4,0,.2,1),visibility 0s .45s}
+.film .screen[data-in].in{transition:opacity .45s cubic-bezier(.4,0,.2,1),visibility 0s}
 [data-in]{will-change:opacity,transform}
 .hl{font-size:clamp(32px,3.9vw,60px);line-height:1.03;font-weight:600;letter-spacing:-.04em;text-wrap:balance;max-width:14em}
 .sub{margin-top:22px;font-size:clamp(17px,1.35vw,21px);line-height:1.5;color:var(--ink-2);max-width:31em;text-wrap:pretty}
@@ -375,3 +379,15 @@ body{margin:0}
 }
 @media (prefers-reduced-motion:reduce){.P *,.P *::before,.P *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+/* How I work: the rulebook card */
+.book{position:relative;border-radius:28px;background:var(--panel);color:#C9CCD4;box-shadow:0 30px 80px -30px rgba(11,11,12,.45);overflow:hidden}
+:root[data-theme="dark"] .book{box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.rules{list-style:none;margin:0;padding:clamp(12px,1.6vw,20px) 0 clamp(18px,2.4vw,28px);counter-reset:r;font:400 clamp(14px,1.15vw,17px)/1.45 'Geist Mono',monospace}
+.rules li{counter-increment:r;display:flex;gap:18px;padding:10px clamp(18px,2.4vw,30px)}
+.rules li::before{content:counter(r);flex:none;width:1.2em;text-align:right;color:rgba(255,255,255,.28)}
+.film .rules li{transition:opacity .45s cubic-bezier(.2,.8,.2,1),transform .55s cubic-bezier(.2,.8,.2,1),background-color .45s,color .45s,box-shadow .45s}
+.film .rules li[data-at]:not(.on){opacity:0;transform:translateY(8px)}
+.book.focus .rules li.on:not(.hot){opacity:.3}
+.rules li.hot{background:rgba(124,136,255,.13);color:#fff;box-shadow:inset 3px 0 0 #7C88FF}
+.rules li.hot::before{color:#8F99FF}
+@media (max-width:600px){.rules{font-size:13px}.rules li{padding:7px 16px;gap:12px}.rules li:nth-child(n+6){display:none}}

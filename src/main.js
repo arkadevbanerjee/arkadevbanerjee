@@ -46,8 +46,6 @@ const scenes = [...document.querySelectorAll('.scene')].map((el, i, all) => {
   };
 });
 const byId = Object.fromEntries(scenes.map((s) => [s.el.id, s]));
-const fadeIn = (x, a) => (a === 0 ? clamp((x + 0.7) / 0.6) : clamp((x - (a - 0.2)) / 0.2));
-const fadeOut = (x, b) => (b === Infinity ? 1 : 1 - clamp((x - (b - 0.42)) / 0.2));
 let H = innerHeight;
 const measure = () => {
   H = scenes[0].frame.offsetHeight || innerHeight;
@@ -56,16 +54,14 @@ const measure = () => {
 const paintScene = (s) => {
   const x = s.xs;
   for (const it of s.items) {
-    // Screens on one device crossfade in the same window, so the card never dips. Text cuts out, then in.
-    const fi = it.mix ? (it.a === 0 ? 1 : clamp((x - (it.a - 0.3)) / 0.2)) : it.a === 0 ? clamp((s.a - 0.42) / 0.4) : fadeIn(x, it.a);
-    const fo = it.mix ? (it.b === Infinity ? 1 : 1 - clamp((x - (it.b - 0.3)) / 0.2)) : fadeOut(x, it.b), op = fi * fo;
-    if (Math.abs(op - it.op) < 0.002 && op !== 0 && op !== 1) continue;
-    if (op === it.op) continue;
-    it.op = op;
-    it.e.style.opacity = op.toFixed(3);
-    it.e.style.transform = op === 1 || it.mix ? '' : 'translate3d(0,' + ((1 - fi) * 34 - (1 - fo) * 22).toFixed(1) + 'px,0)';
-    it.e.style.filter = op > 0.98 || op === 0 ? '' : 'blur(' + ((1 - op) * (it.mix ? 2 : 8)).toFixed(1) + 'px)';
-    it.e.style.visibility = op === 0 ? 'hidden' : 'visible';
+    // Each item is in, before or past. Crossing a threshold starts a timed transition in CSS,
+    // so scrolling can never leave a line half faded or blurred.
+    const past = x >= it.b - 0.3, open = it.a === 0 ? it.mix || s.a > 0.6 : x >= it.a - 0.3;
+    const st = past ? 2 : open ? 1 : 0;
+    if (st === it.op) continue;
+    it.op = st;
+    it.e.classList.toggle('in', st === 1);
+    it.e.classList.toggle('past', st === 2);
   }
   for (const st of s.steps) { const on = x >= st.at; if (on !== st.on) { st.on = on; st.e.classList.toggle('on', on); } }
   s.frame.style.setProperty('--c', s.c.toFixed(3));
@@ -133,14 +129,17 @@ if (byId.why) byId.why.hook = (x) => { const n = Math.round(clamp((x + 0.55) / 0
 // Backend: the drawing on the right follows the beat.
 const bviz = $('bviz');
 let backViz = null;
-const VIZ_OF = [0, 1, 2, 3, 4];
-if (byId.backend) byId.backend.hook = (x) => { backViz?.set(VIZ_OF[clamp(Math.floor(x + 0.32), 0, 4)]); };
+const VIZ_OF = [0, 1, 2];
+if (byId.backend) byId.backend.hook = (x) => { backViz?.set(VIZ_OF[clamp(Math.floor(x + 0.32), 0, 2)]); };
 if (!film) byId.backend.items.forEach((it, i) => seen(it.e, (on) => { if (on) backViz?.set(VIZ_OF[it.a] ?? 0); }, { rootMargin: '-40% 0px -40% 0px' }));
 seen(bviz, (on) => { if (on && !backViz) import('./workviz.js').then((m) => { backViz = m.workViz(bviz, still, { vw: 380, vh: 280 }); kick(); }); }, { rootMargin: '400px' });
 
 // Path: the line draws as the story moves on.
 const tlfill = $('tlfill');
-if (byId.path) byId.path.hook = (x) => { tlfill.style.setProperty('--f', clamp((x + 0.4) / 2.9).toFixed(3)); };
+// How I work: the rule for the current beat lights up in the rulebook.
+const book = $('book'), rules = [...book.querySelectorAll('li')];
+if (byId.how) byId.how.hook = (x) => { const k = clamp(Math.floor(x + 0.3), 0, 4); book.classList.toggle('focus', k > 0); rules.forEach((r) => r.classList.toggle('hot', +r.dataset.r === k)); };
+if (byId.path) byId.path.hook = (x) => { tlfill.style.setProperty('--f', clamp((x + 0.4) / 3.9).toFixed(3)); };
 
 // AI: the eval head rewinds to the bug.
 const git = $('git');
@@ -217,7 +216,7 @@ const CODE = { ' ': 'Space', '-': 'Minus', '=': 'Equal', '[': 'BracketLeft', ']'
 const codeOf = (ch) => (/[a-z]/i.test(ch) ? 'Key' + ch.toUpperCase() : /[0-9]/.test(ch) ? 'Digit' + ch : CODE[ch]);
 const CHAR = Object.fromEntries(Object.entries(CODE).map(([k, v]) => [v, k]));
 const charOf = (code) => (code.startsWith('Key') ? code.slice(3).toLowerCase() : code.startsWith('Digit') ? code.slice(5) : CHAR[code]);
-const SECTIONS = { why: 'why', backend: 'backend', work: 'backend', path: 'path', ai: 'ai', agents: 'ai', projects: 'starling', starling: 'starling', proof: 'proof', tools: 'tools', about: 'me', me: 'me', contact: 'contact' };
+const SECTIONS = { why: 'why', backend: 'backend', work: 'backend', path: 'path', how: 'how', rules: 'how', ai: 'ai', agents: 'ai', projects: 'starling', starling: 'starling', proof: 'proof', tools: 'tools', about: 'me', me: 'me', contact: 'contact' };
 const lines = [];
 let input = '';
 const maxLines = () => (heroSplit.matches ? 5 : stage.classList.contains('split') ? 12 : innerWidth < 600 ? 3 : 4);
@@ -246,9 +245,9 @@ const run = (raw) => {
   if (!cmd) return;
   const arg = cmd.split(/\s+/).slice(1).join(' ');
   const word = cmd.split(/\s+/)[0];
-  if (word === 'help') say('try: whoami, ls, backend, ai, starling, tools, about, contact, clear');
-  else if (word === 'whoami') say('Arkadev Banerjee. Backend and AI agents engineer at CityMall since 2021.');
-  else if (word === 'ls') say('why  me  path  backend  ai  starling  proof  tools  contact');
+  if (word === 'help') say('try: whoami, ls, about, how, backend, ai, starling, tools, contact, clear');
+  else if (word === 'whoami') say('Arkadev Banerjee. Backend and AI agents engineer in Kolkata. SDE-II at CityMall.');
+  else if (word === 'ls') say('why  me  path  how  backend  ai  starling  proof  tools  contact');
   else if (word === 'clear') lines.length = 0;
   else if (word === 'sudo') say('nice try.', 'warn');
   else if (word === 'rm') say('blocked by a guardrail. I build those.', 'warn');
