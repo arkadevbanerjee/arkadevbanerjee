@@ -65,20 +65,6 @@ const scenes = [
     label(g, 'promise', px, 34, '#0b0b0c', 'center');
     g.strokeStyle = GREEN; g.lineWidth = 1.5; g.beginPath(); g.moveTo(px, 46); g.lineTo(px, lim - 4); g.stroke();
   },
-  // Fees are settings the business changes live. No code release needed.
-  (g, w, h, t) => {
-    const rows = [['delivery', 0.0], ['next day', 1.7], ['high demand', 3.1]], x0 = 30, x1 = w - 30;
-    rows.forEach(([s, ph], i) => {
-      const y = 70 + i * 62, v = 0.5 + 0.38 * Math.sin(t * 0.8 + ph);
-      label(g, s, x0, y - 18);
-      rr(g, x0, y - 2, x1 - x0, 4, 2); g.fillStyle = DIM; g.fill();
-      rr(g, x0, y - 2, (x1 - x0) * v, 4, 2); g.fillStyle = BLUE; g.fill();
-      g.fillStyle = '#fff'; g.beginPath(); g.arc(x0 + (x1 - x0) * v, y, 9, 0, 7); g.fill();
-    });
-    rr(g, x0, h - 54, 112, 26, 13); g.fillStyle = 'rgba(83,209,139,.16)'; g.fill();
-    g.fillStyle = GREEN; g.beginPath(); g.arc(x0 + 14, h - 41, 4, 0, 7); g.fill();
-    label(g, 'live, no deploy', x0 + 26, h - 41, GREEN);
-  },
   // Millions of products, ranked again and again for each customer.
   (g, w, h, t) => {
     const cols = 5, rows = 3, gp = 10, tw = (w - 48 - gp * (cols - 1)) / cols, th = 52, y0 = 30;
@@ -114,16 +100,6 @@ const scenes = [
     g.strokeStyle = GREEN; g.lineWidth = 1.6; g.beginPath();
     for (let x = 24; x < w - 24; x += 2) { const k = ((x + t * 90) % 120) / 120, y = h - 44 - (k > 0.45 && k < 0.5 ? -16 : k > 0.5 && k < 0.55 ? 12 : 0); x === 24 ? g.moveTo(x, y) : g.lineTo(x, y); }
     g.stroke();
-  },
-  // An AI agent reviews a pull request, the author answers, the thread is resolved.
-  (g, w, h, t) => {
-    const p = (t % 7) / 7, widths = [0.55, 0.72, 0.4, 0.66, 0.5, 0.78, 0.35];
-    widths.forEach((k, i) => { const y = 34 + i * 22; rr(g, 28, y, (w * 0.5) * k, 8, 4); g.fillStyle = i === 3 ? 'rgba(243,211,74,.75)' : 'rgba(255,255,255,.14)'; g.fill(); });
-    const bubble = (x, y, text, who, c, a) => { if (a <= 0) return; g.globalAlpha = a; rr(g, x, y, w - x - 22, 44, 12); g.fillStyle = 'rgba(255,255,255,.08)'; g.fill(); label(g, who, x + 12, y + 14, c); label(g, text, x + 12, y + 30, INK); g.globalAlpha = 1; };
-    bubble(w * 0.42, 70, 'retry can charge twice', 'review agent', BLUE, clamp((p - 0.12) / 0.06));
-    bubble(w * 0.42, 124, 'fixed, idempotency key', 'author', MID, clamp((p - 0.4) / 0.06));
-    const ok = clamp((p - 0.62) / 0.06);
-    if (ok > 0) { g.globalAlpha = ok; rr(g, w * 0.42, 180, 98, 26, 13); g.fillStyle = 'rgba(83,209,139,.16)'; g.fill(); label(g, '✓ resolved', w * 0.42 + 14, 193, GREEN); g.globalAlpha = 1; }
   },
 ];
 

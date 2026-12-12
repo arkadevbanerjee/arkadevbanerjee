@@ -133,8 +133,8 @@ if (byId.why) byId.why.hook = (x) => { const n = Math.round(clamp((x + 0.55) / 0
 // Backend: the drawing on the right follows the beat.
 const bviz = $('bviz');
 let backViz = null;
-const VIZ_OF = [0, 0, 1, 2, 3, 4, 5];
-if (byId.backend) byId.backend.hook = (x) => { backViz?.set(VIZ_OF[clamp(Math.floor(x + 0.32), 0, 6)]); };
+const VIZ_OF = [0, 1, 2, 3, 4];
+if (byId.backend) byId.backend.hook = (x) => { backViz?.set(VIZ_OF[clamp(Math.floor(x + 0.32), 0, 4)]); };
 if (!film) byId.backend.items.forEach((it, i) => seen(it.e, (on) => { if (on) backViz?.set(VIZ_OF[it.a] ?? 0); }, { rootMargin: '-40% 0px -40% 0px' }));
 seen(bviz, (on) => { if (on && !backViz) import('./workviz.js').then((m) => { backViz = m.workViz(bviz, still, { vw: 380, vh: 280 }); kick(); }); }, { rootMargin: '400px' });
 
@@ -248,7 +248,7 @@ const run = (raw) => {
   const word = cmd.split(/\s+/)[0];
   if (word === 'help') say('try: whoami, ls, backend, ai, starling, tools, about, contact, clear');
   else if (word === 'whoami') say('Arkadev Banerjee. Backend and AI agents engineer at CityMall since 2021.');
-  else if (word === 'ls') say('why  backend  path  ai  starling  proof  tools  me  contact');
+  else if (word === 'ls') say('why  me  path  backend  ai  starling  proof  tools  contact');
   else if (word === 'clear') lines.length = 0;
   else if (word === 'sudo') say('nice try.', 'warn');
   else if (word === 'rm') say('blocked by a guardrail. I build those.', 'warn');
