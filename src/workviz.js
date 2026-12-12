@@ -1,9 +1,9 @@
 // Small live drawings, one for each kind of work. Plain 2D canvas.
-const BLUE = '#7C88FF', DEEP = '#3346FF', INK = 'rgba(255,255,255,.92)', DIM = 'rgba(255,255,255,.16)', MID = 'rgba(255,255,255,.45)', GREEN = '#53D18B', YELLOW = '#F3D34A';
+const BLUE = '#7C88FF', DEEP = '#3346FF', INK = 'rgba(255,255,255,.92)', DIM = 'rgba(255,255,255,.24)', MID = 'rgba(255,255,255,.62)', GREEN = '#53D18B', YELLOW = '#F3D34A';
 const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const clamp = (x) => Math.max(0, Math.min(1, x));
 const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
-const label = (g, s, x, y, c = MID, align = 'left') => { g.fillStyle = c; g.font = '500 11px "Geist Mono", monospace'; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(s, x, y); };
+const label = (g, s, x, y, c = MID, align = 'left') => { g.fillStyle = c; g.font = '500 12.5px "Geist Mono", monospace'; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(s, x, y); };
 
 const scenes = [
   // Orders flow in from the apps, through the order service, out to payment, warehouse and delivery.
@@ -28,15 +28,15 @@ const scenes = [
   },
   // Money and the order move together. If one fails, the other is undone.
   (g, w, h, t) => {
-    const p = (t % 4) / 4, s = ease(clamp(p / 0.6)), x0 = 40, x1 = w - 70, y1 = h / 2 - 40, y2 = h / 2 + 14;
+    const p = (t % 4) / 4, s = ease(clamp(p / 0.6)), x0 = 30, xs = 104, x1 = w - 70, y1 = h / 2 - 48, y2 = h / 2 + 22;
     g.strokeStyle = DIM; g.lineWidth = 1.5;
-    [y1, y2].forEach((y) => { g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke(); });
-    const x = x0 + (x1 - x0) * s;
+    [y1, y2].forEach((y) => { g.beginPath(); g.moveTo(xs - 14, y); g.lineTo(x1, y); g.stroke(); });
+    const x = xs + (x1 - xs) * s;
     g.setLineDash([3, 4]); g.strokeStyle = MID; g.beginPath(); g.moveTo(x, y1); g.lineTo(x, y2); g.stroke(); g.setLineDash([]);
-    g.fillStyle = YELLOW; g.beginPath(); g.arc(x, y1, 9, 0, 7); g.fill();
+    g.fillStyle = YELLOW; g.beginPath(); g.arc(x, y1, 11, 0, 7); g.fill();
     label(g, '₹', x, y1 + 1, '#111', 'center');
-    rr(g, x - 10, y2 - 10, 20, 20, 5); g.fillStyle = INK; g.fill();
-    label(g, 'money', x0, y1 - 20); label(g, 'order', x0, y2 - 20);
+    rr(g, x - 11, y2 - 11, 22, 22, 5); g.fillStyle = INK; g.fill();
+    label(g, 'money', x0, y1); label(g, 'order', x0, y2);
     const done = clamp((p - 0.62) / 0.12);
     if (done > 0) {
       g.globalAlpha = done;

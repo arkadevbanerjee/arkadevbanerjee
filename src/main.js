@@ -39,7 +39,7 @@ const scenes = [...document.querySelectorAll('.scene')].map((el, i, all) => {
     step: (+el.dataset.step || 80) / 100,
     items: [...el.querySelectorAll('[data-in]')].map((e) => {
       const a = +e.dataset.in, o = e.dataset.out;
-      return { e, a, b: o === 'end' ? Infinity : o != null ? +o : a + 1, op: -1 };
+      return { e, a, b: o === 'end' ? Infinity : o != null ? +o : a + 1, op: -1, mix: e.hasAttribute('data-mix') };
     }),
     steps: [...el.querySelectorAll('[data-at]')].map((e) => ({ e, at: +e.dataset.at, on: null })),
     top: 0, H: 1, sp: 1, x: -9, xs: -9, c: 0, a: 1, live: false, hook: null, dark: () => el.classList.contains('dark'),
@@ -56,13 +56,15 @@ const measure = () => {
 const paintScene = (s) => {
   const x = s.xs;
   for (const it of s.items) {
-    const fi = fadeIn(x, it.a), fo = fadeOut(x, it.b), op = fi * fo;
+    // Screens on one device crossfade in the same window, so the card never dips. Text cuts out, then in.
+    const fi = it.mix ? (it.a === 0 ? 1 : clamp((x - (it.a - 0.3)) / 0.2)) : it.a === 0 ? clamp((s.a - 0.42) / 0.4) : fadeIn(x, it.a);
+    const fo = it.mix ? (it.b === Infinity ? 1 : 1 - clamp((x - (it.b - 0.3)) / 0.2)) : fadeOut(x, it.b), op = fi * fo;
     if (Math.abs(op - it.op) < 0.002 && op !== 0 && op !== 1) continue;
     if (op === it.op) continue;
     it.op = op;
     it.e.style.opacity = op.toFixed(3);
-    it.e.style.transform = op === 1 ? '' : 'translate3d(0,' + ((1 - fi) * 34 - (1 - fo) * 22).toFixed(1) + 'px,0)';
-    it.e.style.filter = op > 0.98 || op === 0 ? '' : 'blur(' + ((1 - op) * 8).toFixed(1) + 'px)';
+    it.e.style.transform = op === 1 || it.mix ? '' : 'translate3d(0,' + ((1 - fi) * 34 - (1 - fo) * 22).toFixed(1) + 'px,0)';
+    it.e.style.filter = op > 0.98 || op === 0 ? '' : 'blur(' + ((1 - op) * (it.mix ? 2 : 8)).toFixed(1) + 'px)';
     it.e.style.visibility = op === 0 ? 'hidden' : 'visible';
   }
   for (const st of s.steps) { const on = x >= st.at; if (on !== st.on) { st.on = on; st.e.classList.toggle('on', on); } }
@@ -112,7 +114,8 @@ const tick = (now) => {
   const dark = cur.dark();
   hd.classList.toggle('on-dark', dark);
   rail.classList.toggle('on-dark', dark);
-  rail.classList.toggle('gone', cur.last && y > cur.top - H * 0.5);
+  const end = scenes[scenes.length - 1];
+  rail.classList.toggle('gone', y > end.top - H * 0.8);
   railT.textContent = y < 40 ? 'Scroll to begin' : cur.title || '';
   chapters.forEach((s, j) => {
     const p = clamp((y - s.top + H) / (s.n * s.sp + H));
@@ -133,7 +136,7 @@ let backViz = null;
 const VIZ_OF = [0, 0, 1, 2, 3, 4, 5];
 if (byId.backend) byId.backend.hook = (x) => { backViz?.set(VIZ_OF[clamp(Math.floor(x + 0.32), 0, 6)]); };
 if (!film) byId.backend.items.forEach((it, i) => seen(it.e, (on) => { if (on) backViz?.set(VIZ_OF[it.a] ?? 0); }, { rootMargin: '-40% 0px -40% 0px' }));
-seen(bviz, (on) => { if (on && !backViz) import('./workviz.js').then((m) => { backViz = m.workViz(bviz, still, { vw: 400, vh: 290 }); kick(); }); }, { rootMargin: '400px' });
+seen(bviz, (on) => { if (on && !backViz) import('./workviz.js').then((m) => { backViz = m.workViz(bviz, still, { vw: 380, vh: 280 }); kick(); }); }, { rootMargin: '400px' });
 
 // Path: the line draws as the story moves on.
 const tlfill = $('tlfill');
@@ -146,13 +149,14 @@ if (byId.ai) byId.ai.hook = (x) => { git.classList.toggle('rw', x >= 4.98); };
 // Starling: the card opens to the full screen, and the fleet changes shape with each beat.
 const sky = $('sky');
 let stars = null;
-if (byId.starling) byId.starling.dark = () => byId.starling.xs > 0.7;
+if (byId.starling) byId.starling.dark = () => (byId.starling.skyTop ?? 999) < 36;
 const skyClip = (x, s) => {
   const W = innerWidth, Hh = s.H, e = 1 - Math.pow(1 - clamp((x - 0.35) / 0.55), 3);
   const narrow = W < 900;
   const cw = Math.min(1100, W - (narrow ? 32 : 2 * Math.min(96, W * 0.06))), ch = Math.min(Hh * (narrow ? 0.42 : 0.5), cw * 0.62);
   const t0 = Hh * (narrow ? 0.44 : 0.4), l0 = (W - cw) / 2, b0 = Math.max(0, Hh - t0 - ch);
   const r = 28 * (1 - e);
+  s.skyTop = t0 * (1 - e);
   sky.style.clipPath = 'inset(' + (t0 * (1 - e)).toFixed(1) + 'px ' + (l0 * (1 - e)).toFixed(1) + 'px ' + (b0 * (1 - e)).toFixed(1) + 'px ' + (l0 * (1 - e)).toFixed(1) + 'px round ' + r.toFixed(1) + 'px)';
 };
 if (byId.starling) byId.starling.hook = (x, s) => { if (film) skyClip(x, s); stars?.setX(x); };

@@ -261,9 +261,9 @@ export function starling(canvas, still, scrub) {
   geo.setAttribute('position', new T.BufferAttribute(pos, 3));
   geo.setAttribute('aCol', new T.BufferAttribute(col, 3));
   const mat = new T.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { uPx: { value: renderer.getPixelRatio() } },
-    vertexShader: 'attribute vec3 aCol; varying vec3 vC; uniform float uPx; void main(){ vC = aCol; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = uPx * 150.0 / -mv.z; gl_Position = projectionMatrix * mv; }',
-    fragmentShader: 'varying vec3 vC; void main(){ float d = length(gl_PointCoord - 0.5); float core = smoothstep(0.2, 0.0, d); float glow = smoothstep(0.5, 0.0, d) * 0.45; float a = core + glow; gl_FragColor = vec4(vC * a, a); }',
+    transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { uPx: { value: renderer.getPixelRatio() }, uSize: { value: 150 } },
+    vertexShader: 'attribute vec3 aCol; varying vec3 vC; uniform float uPx; uniform float uSize; void main(){ vC = aCol; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = uPx * uSize / -mv.z; gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'varying vec3 vC; void main(){ float d = length(gl_PointCoord - 0.5); float core = smoothstep(0.24, 0.0, d); float glow = smoothstep(0.5, 0.0, d) * 0.6; float a = core + glow; gl_FragColor = vec4(vC * a, a); }',
   });
   scene.add(new T.Points(geo, mat));
   let dist = 22;
@@ -273,7 +273,9 @@ export function starling(canvas, still, scrub) {
     const t = Math.tan(T.MathUtils.degToRad(camera.fov / 2));
     const wide = camera.aspect > 1.4;
     const a = wide ? camera.aspect * 0.56 : camera.aspect;
-    dist = Math.max(22 / (0.92 * 2 * t * a), 12.5 / (0.86 * 2 * t));
+    dist = Math.max(22 / (0.92 * 2 * t * a), 12.5 / (0.86 * 2 * t)) * (scrub ? 0.84 : 1);
+    // Points keep the same size on screen however far the camera sits, so a phone still sees a bright fleet.
+    mat.uniforms.uSize.value = (scrub ? 230 : 150) * (dist / 26);
     if (wide) camera.setViewOffset(view0.w, view0.h, -view0.w * 0.2, 0, view0.w, view0.h);
     // Tall screens: lift the fleet into the top half, above the words.
     else if (camera.aspect < 0.9) camera.setViewOffset(view0.w, view0.h, 0, view0.h * 0.17, view0.w, view0.h);
