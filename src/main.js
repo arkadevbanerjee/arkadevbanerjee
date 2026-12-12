@@ -126,19 +126,11 @@ const kick = () => { if (!film) return; settling = 2; if (!raf) { last = perform
 // Why: the sentence lights word by word through its beat.
 if (byId.why) byId.why.hook = (x) => { const n = Math.round(clamp((x + 0.55) / 0.95) * sws.length); sws.forEach((s, i) => s.classList.toggle('lit', i < n)); };
 
-// Backend: the drawing on the right follows the beat.
-const bviz = $('bviz');
-let backViz = null;
-const VIZ_OF = [0, 1, 2];
-if (byId.backend) byId.backend.hook = (x) => { backViz?.set(VIZ_OF[clamp(Math.floor(x + 0.32), 0, 2)]); };
-if (!film) byId.backend.items.forEach((it, i) => seen(it.e, (on) => { if (on) backViz?.set(VIZ_OF[it.a] ?? 0); }, { rootMargin: '-40% 0px -40% 0px' }));
-seen(bviz, (on) => { if (on && !backViz) import('./workviz.js').then((m) => { backViz = m.workViz(bviz, still, { vw: 380, vh: 280 }); kick(); }); }, { rootMargin: '400px' });
-
 // Path: the line draws as the story moves on.
 const tlfill = $('tlfill');
 // How I work: the rule for the current beat lights up in the rulebook.
 const book = $('book'), rules = [...book.querySelectorAll('li')];
-if (byId.how) byId.how.hook = (x) => { const k = clamp(Math.floor(x + 0.3), 0, 4); book.classList.toggle('focus', k > 0); rules.forEach((r) => r.classList.toggle('hot', +r.dataset.r === k)); };
+if (byId.how) byId.how.hook = (x) => { const k = clamp(Math.floor(x + 0.3), 0, 5); book.classList.toggle('focus', k > 0); rules.forEach((r) => r.classList.toggle('hot', +r.dataset.r === k)); };
 if (byId.path) byId.path.hook = (x) => { tlfill.style.setProperty('--f', clamp((x + 0.4) / 3.9).toFixed(3)); };
 
 // AI: the eval head rewinds to the bug.
@@ -160,13 +152,14 @@ const skyClip = (x, s) => {
 };
 if (byId.starling) byId.starling.hook = (x, s) => { if (film) skyClip(x, s); stars?.setX(x); };
 
-// Proof: the count and the weekly bars fill as the beat plays.
-const cnt = $('cnt'), bars = [...$('wk').querySelectorAll('i')];
-if (byId.proof) byId.proof.hook = (x) => {
-  const u = clamp((x + 0.6) / 0.75), e = 1 - Math.pow(1 - u, 3);
-  cnt.textContent = Math.round(6979 * e).toLocaleString('en-US');
-  bars.forEach((b, i) => { b.style.transform = 'scaleY(' + clamp((u * 1.25 - (i / bars.length) * 0.8) / 0.45).toFixed(3) + ')'; });
-};
+// Numbers: each beat's count runs up and its bars grow while the beat plays.
+const pq = [...document.querySelectorAll('#proof .bt.proof')].map((bt) => ({ k: +bt.dataset.in, cnts: [...bt.querySelectorAll('.cnt')], bars: [...bt.querySelectorAll('.wk i')], rows: [...bt.querySelectorAll('.hist i')] }));
+if (byId.proof) byId.proof.hook = (x) => pq.forEach((g) => {
+  const u = clamp((x - g.k + 0.6) / 0.75), e = 1 - Math.pow(1 - u, 3);
+  g.cnts.forEach((c) => { const d = +(c.dataset.d || 0); c.textContent = (+c.dataset.n * e).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); });
+  g.bars.forEach((b, i, a) => { b.style.transform = 'scaleY(' + clamp((u * 1.25 - (i / a.length) * 0.8) / 0.45).toFixed(3) + ')'; });
+  g.rows.forEach((r, i, a) => { r.style.transform = 'scaleX(' + clamp((u * 1.25 - (i / a.length) * 0.5) / 0.6).toFixed(3) + ')'; });
+});
 
 // Tools: the most-used ones arrive one by one, then the rest fill in.
 const tfit = $('tfit'), tgrid = $('tgrid');
@@ -216,7 +209,7 @@ const CODE = { ' ': 'Space', '-': 'Minus', '=': 'Equal', '[': 'BracketLeft', ']'
 const codeOf = (ch) => (/[a-z]/i.test(ch) ? 'Key' + ch.toUpperCase() : /[0-9]/.test(ch) ? 'Digit' + ch : CODE[ch]);
 const CHAR = Object.fromEntries(Object.entries(CODE).map(([k, v]) => [v, k]));
 const charOf = (code) => (code.startsWith('Key') ? code.slice(3).toLowerCase() : code.startsWith('Digit') ? code.slice(5) : CHAR[code]);
-const SECTIONS = { why: 'why', backend: 'backend', work: 'backend', path: 'path', how: 'how', rules: 'how', ai: 'ai', agents: 'ai', projects: 'starling', starling: 'starling', proof: 'proof', tools: 'tools', about: 'me', me: 'me', contact: 'contact' };
+const SECTIONS = { why: 'why', path: 'path', ai: 'ai', agents: 'ai', work: 'ai', how: 'how', rules: 'how', harness: 'how', numbers: 'proof', stats: 'proof', proof: 'proof', starling: 'starling', projects: 'starling', tools: 'tools', about: 'me', me: 'me', contact: 'contact' };
 const lines = [];
 let input = '';
 const maxLines = () => (heroSplit.matches ? 5 : stage.classList.contains('split') ? 12 : innerWidth < 600 ? 3 : 4);
@@ -245,9 +238,9 @@ const run = (raw) => {
   if (!cmd) return;
   const arg = cmd.split(/\s+/).slice(1).join(' ');
   const word = cmd.split(/\s+/)[0];
-  if (word === 'help') say('try: whoami, ls, about, how, backend, ai, starling, tools, contact, clear');
-  else if (word === 'whoami') say('Arkadev Banerjee. Backend and AI agents engineer in Kolkata. SDE-II at CityMall.');
-  else if (word === 'ls') say('why  me  path  how  backend  ai  starling  proof  tools  contact');
+  if (word === 'help') say('try: whoami, ls, about, ai, how, numbers, tools, contact, clear');
+  else if (word === 'whoami') say('Arkadev Banerjee. Software engineer in Kolkata, deep into AI agents.');
+  else if (word === 'ls') say('why  me  path  ai  how  numbers  starling  tools  contact');
   else if (word === 'clear') lines.length = 0;
   else if (word === 'sudo') say('nice try.', 'warn');
   else if (word === 'rm') say('blocked by a guardrail. I build those.', 'warn');
